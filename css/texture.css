@@ -1,0 +1,42 @@
+/* ==================================================================
+   Pixel texture: a fine LED-style dot grid over the room, never over
+   anything you read or use. It is the grid from the first version of the
+   site, moved from the interface into the scenery:
+
+     footage  →  .texture  →  laptop / camera screens  →  interface
+     desk     →  .texture  →  open pages and drawings
+     room     →  .texture  →  readability shade  →  contact text
+
+   It never moves or animates.
+   To adjust it, change the values below and nothing else.
+   ================================================================== */
+:root {
+  --texture-strength: 1;                 /* all scenes together: 0 is off, 1.5 is strong */
+  --texture-spacing: 3px;                /* js/texture.js fits it to whole device pixels: 2.3 to 3.2px */
+  --texture-dot-size: .37;               /* clear centre of each cell, × spacing: smaller = heavier grid */
+  --texture-colour: rgb(10, 5, 2);
+
+  --texture-studio: .15;
+  --texture-portrait: .11;
+  --texture-laptop: .12;
+  --texture-camera: .12;
+  --texture-desk: .1;
+  --texture-contact: .07;
+}
+/* sharp screens draw the dots finer and rounder */
+@media (min-resolution: 1.9dppx) { :root { --texture-dot-size: .4; } }
+@media (max-width: 760px) { :root { --texture-strength: .8; } }
+
+.texture {
+  --texture-opacity: var(--texture-studio);
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent calc(var(--texture-spacing) * var(--texture-dot-size)), var(--texture-colour) calc(var(--texture-spacing) * (var(--texture-dot-size) + .06))) 0 0 / var(--texture-spacing) var(--texture-spacing);
+  opacity: calc(var(--texture-opacity) * var(--texture-strength) * var(--texture-share, 1));
+}
+/* the film moves through several scenes; the change between them is eased */
+.texture--film { transition: opacity .8s ease; }
+html[data-scene="portrait"] .texture--film { --texture-opacity: var(--texture-portrait); }
+html[data-scene="laptop"] .texture--film { --texture-opacity: var(--texture-laptop); }
+html[data-scene="camera"] .texture--film { --texture-opacity: var(--texture-camera); }
+html[data-scene="desk"] .texture--film, .texture--desk { --texture-opacity: var(--texture-desk); }
+.texture--room { --texture-opacity: var(--texture-contact); }

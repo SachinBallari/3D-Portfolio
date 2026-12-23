@@ -33,7 +33,7 @@
     smoothMs: 90        // scroll easing time constant (ms)
   };
 
-  var section, stage, still, frame, sctx;
+  var section, stage, still, frame, sctx, grain, lastShare = -1;
   var vw = 0, vh = 0, handPx = 0, albumPx = 0;
   var coverQuad = null;                 // album cover corners (stage px), reported by the album
   var cur = -1, target = 0, raf = 0, haveStill = false;
@@ -136,6 +136,8 @@
     var fade = coverQuad ? smooth(clamp01((h - 0.72) / 0.26)) : 0;
     frame.style.opacity = coverQuad ? '1' : '0';
     still.style.opacity = (1 - fade).toFixed(3);
+    // the pixel texture passes from the film to the album's own desk in the same step
+    if (fade !== lastShare) { lastShare = fade; grain.style.setProperty('--texture-share', (1 - fade).toFixed(3)); send({ album: 'texture', v: fade }); }
     frame.style.pointerEvents = fade > 0.98 && !COARSE ? 'auto' : 'none';
 
     // 2) the album itself
@@ -170,7 +172,7 @@
     } else if (d.album === 'goto') {
       window.scrollTo({ top: sectionTop() + handPx + d.p * albumPx, behavior: 'smooth' });
     } else if (d.album === 'ready') {
-      lastP = -1; send({ album: 'measure' }); send({ album: stage.style.visibility === 'visible' ? 'wake' : 'sleep' }); kick();
+      lastP = lastShare = -1; send({ album: 'measure' }); send({ album: stage.style.visibility === 'visible' ? 'wake' : 'sleep' }); kick();
     }
   }
 
@@ -192,6 +194,7 @@
     stage = section.querySelector('.album-stage');
     still = section.querySelector('.album-stage__still');
     frame = section.querySelector('.album-stage__frame');
+    grain = section.querySelector('.album-stage__texture');
     sctx = still.getContext('2d', { alpha: false });
     size();
     cur = -1e9;

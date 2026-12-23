@@ -197,7 +197,7 @@
 
   /* ---------- build scene ------------------------------------------------- */
   const book = $("#book");
-  const world = $("#world");
+  const world = $("#world"), deskWorld = $("#desk-world");
   const stage = $("#stage");
 
   const shadowWide = el("contact contact-soft", "", `width:${CW * 2 + 60}px;height:${CH + 50}px;left:${-CW - 30}px;top:${-OY - 25}px;`);
@@ -335,6 +335,7 @@
 
     camC = c;
     applyCamera();
+    textureSplit();
 
     // UI
     hint.style.opacity = (1 - clamp(p / 0.03)).toFixed(3);
@@ -356,6 +357,21 @@
       if (c.n) icNow.textContent = String(c.n).padStart(2, "0");
       if (window.__album && window.__album.onChapter) window.__album.onChapter(c);
     }
+  }
+
+  // The pixel texture covers the shut book like the rest of the desk, then
+  // moves beneath it before the cover lifts, so no page or drawing carries it.
+  // (texFull is 0 while the film still covers the album, then 1.)
+  const texUnder = $("#texture-under"), texOver = $("#texture-over");
+  let texFull = 1, texLast = "";
+  function textureSplit() {
+    const p = Math.max(0, lastP), a = TIMELINE.open[0], b = TIMELINE.close[1];
+    const under = Math.min(span(p, [a * 0.2, a]), 1 - span(p, [b, 1]));
+    const key = (texFull * under).toFixed(3) + "," + (texFull * (1 - under)).toFixed(3);
+    if (key === texLast) return;
+    texLast = key;
+    const [u, o] = key.split(",");
+    texUnder.style.setProperty("--texture-share", u); texOver.style.setProperty("--texture-share", o);
   }
 
   // where the reader is: the cover, a numbered spread (n = 1–5) or the end
@@ -382,7 +398,7 @@
     const s = fitScale * (closedZoom + (1 - closedZoom) * c);
     const tilt = tilt0 - 4 * c - ptr.y * 2.2;
     const yaw = ptr.x * 3.2;
-    world.style.transform =
+    deskWorld.style.transform = world.style.transform =
       `translate3d(${(-ptr.x * 10).toFixed(2)}px, calc(${(-2 + 3 * c).toFixed(2)}vh + ${(-ptr.y * 8).toFixed(2)}px), 0) ` +
       `scale(${s.toFixed(4)}) rotateY(${yaw.toFixed(3)}deg) rotateX(${tilt.toFixed(3)}deg)`;
     const p = lastP < 0 ? 0 : lastP;
@@ -491,6 +507,7 @@
   window.__album = {
     chapter,
     onChapter: null,
+    texture: (v) => { texFull = v; textureSplit(); },
     set: (p) => { target = current = p; lastP = -1; render(p); },
     // the page around it stops the drawing loop while the book is out of sight
     run: (on) => { awake = on; if (on && !loop) { prevT = performance.now(); loop = requestAnimationFrame(tick); } },

@@ -6,6 +6,8 @@
   <title>The Sketchbook, Sachin S Ballari</title>
   <meta name="description" content="A scroll-driven 3D art album of drawings by Sachin S Ballari.">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="../css/texture.css">
+  <script src="../js/texture.js"></script>
   <script>if (location.protocol === 'file:') document.write('<script src="../fonts/local-fonts.js"><\/script>');</script>
 </head>
 <body>
@@ -14,8 +16,11 @@
 
   <main class="stage" id="stage" aria-label="The Sketchbook. Scroll to open it and turn the pages.">
     <div class="atmos" data-depth="-0.8"></div>
+    <!-- the desk and the book are two layers under one camera, so the pixel
+         texture can lie on the desk without touching the open pages -->
+    <div class="world" id="desk-world"><div class="desk"></div></div>
+    <div class="texture texture--desk" id="texture-under" aria-hidden="true"></div>
     <div class="world" id="world">
-      <div class="desk"></div>
       <div class="prop pencil" aria-hidden="true">
         <svg viewBox="0 0 340 18" width="340" height="18">
           <defs>
@@ -43,6 +48,7 @@
       <div class="prop-shadow pencil-shadow" aria-hidden="true"></div>
       <div class="book" id="book"></div>
     </div>
+    <div class="texture texture--desk" id="texture-over" aria-hidden="true"></div>
     <canvas class="dust" id="dust" data-depth="0.6" aria-hidden="true"></canvas>
     <div class="lamp" data-depth="-0.4"></div>
     <svg class="foliage foliage-top" data-depth="1.6" viewBox="0 0 520 420" aria-hidden="true">
@@ -141,6 +147,7 @@
       var d = ev.data;
       if (!d || ev.source !== window.parent || d.album == null) return;
       if (d.album === 'progress') window.__album.set(d.p);
+      else if (d.album === 'texture') window.__album.texture(d.v);
       else if (d.album === 'sleep' || d.album === 'wake') window.__album.run(d.album === 'wake');
       else if (d.album === 'tap') openAt(document.elementFromPoint(d.x, d.y));   // touch: the page passes taps on
       else if (d.album === 'measure') post({ album: 'cover', quad: coverQuad(), w: innerWidth, h: innerHeight });

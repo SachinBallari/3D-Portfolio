@@ -504,6 +504,9 @@
     syncNav();
     var cur = currentSection(st);
     syncChapter(st);
+    // how strong the pixel texture is depends on what is in view (css/texture.css)
+    var scene = { about: 'portrait', work: 'laptop', photography: 'camera', art: 'desk' }[cur] || 'studio';
+    if (cur !== 'contact' && root.getAttribute('data-scene') !== scene) root.setAttribute('data-scene', scene);
     // over the footage, which is dark in both modes, the bar uses the dark tokens
     if (!nav) nav = document.querySelector('.site-nav');
     if (nav) nav.classList.toggle('on-film', !onLanding && cur !== 'contact');

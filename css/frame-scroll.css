@@ -147,6 +147,7 @@ html, body { margin: 0; padding: 0; }
   transform-origin: 0 0;
   display: block;
 }
+.album-stage__texture { z-index: 2; }   /* over the held film frame while it hands over to the album */
 .album-stage__frame {
   position: absolute;
   inset: 0;

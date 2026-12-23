@@ -9,6 +9,8 @@
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/frame-scroll.css">
+  <link rel="stylesheet" href="css/texture.css">
+  <script src="js/texture.js"></script>
   <script>if (location.protocol === 'file:') document.write('<script src="fonts/local-fonts.js"><\/script>');</script>
   <link rel="stylesheet" href="css/site-ui.css">
   <script>
@@ -181,7 +183,7 @@
       <button type="button" class="btn btn--plain" data-leave-dir="1">Continue<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
     </div>
 
-    <div class="ui-curtain" data-curtain aria-hidden="true"></div>
+    <div class="ui-curtain" data-curtain aria-hidden="true"><div class="texture texture--room"></div></div>
 
     <div class="ui-toast glass" data-toast role="status" aria-live="polite"></div>
 
@@ -194,6 +196,8 @@
   <div class="frame-scroll" id="top">
     <div class="frame-scroll__stage">
       <canvas class="frame-scroll__canvas"></canvas>
+      <!-- pixel texture (css/texture.css): over the footage, under the laptop and camera screens -->
+      <div class="texture texture--film" aria-hidden="true"></div>
       <div class="laptop-screen" aria-hidden="true">
         <iframe class="laptop-screen__frame" src="laptop/finder-screen.html" title="Projects" allow="fullscreen; autoplay" allowfullscreen></iframe>
         <div class="laptop-screen__glare"></div>
@@ -223,6 +227,7 @@
     <div class="album-stage">
       <canvas class="album-stage__still" aria-hidden="true"></canvas>
       <iframe class="album-stage__frame" data-src="album/album-embed.html" title="Sketchbook"></iframe>
+      <div class="texture texture--desk album-stage__texture" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -230,7 +235,7 @@
   <!-- Closing footer -->
   <section class="site-end" id="contact" aria-labelledby="contact-title">
     <!-- the studio again, out of focus: one blurred frame of the opening shot (images/closing-room.webp) -->
-    <div class="end-room" aria-hidden="true"></div>
+    <div class="end-room" aria-hidden="true"><div class="texture texture--room"></div></div>
     <div class="end-scene">
       <div class="end-main">
         <div class="end-talk">
