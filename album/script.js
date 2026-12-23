@@ -57,9 +57,10 @@
   }
 
   function artHTML(a) {
+    const i = artworks.indexOf(a);     // its place in the book, for the enlarged view
     const curl = a.curl ? `<i class="curl ${a.curl}"></i>` : "";
     return `<figure class="art mount-${a.mount || "print"}${a.curl ? " has-curl curl-" + a.curl : ""}"
-      style="left:${a.x}%;top:${a.y}%;width:${a.w}%;--rot:${a.rotation || 0}deg;z-index:${a.z || 1}">
+      data-i="${i}" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;--rot:${a.rotation || 0}deg;z-index:${a.z || 1}">
         <div class="art-body"><img src="${artURL(a.src)}" alt="" draggable="false" decoding="async">${curl}</div>
         ${tapeHTML(a)}
       </figure>`;
@@ -249,22 +250,26 @@
     if (op > 0) shadedNow.push(key);
   }
 
-  let fitScale = 1;
+  // closedZoom: how much closer the camera is while the book is shut. Upright
+  // screens are only wide enough for the open spread, so the closed book gets
+  // a much closer view there, and a steeper look down makes the pages taller.
+  let fitScale = 1, closedZoom = 1.1, tilt0 = 44;
   function fit() {
     const vw = innerWidth, vh = innerHeight;
     const portrait = vw / vh < 0.9;
-    const wFit = (vw * (portrait ? 0.98 : 0.72)) / (CW * 2);
-    const hFit = (vh * 0.8) / (CH * 0.86);
+    const wFit = (vw * (portrait ? 0.89 : vh < 500 && vw < 760 ? 0.6 : 0.72)) / (CW * 2);
+    const hFit = (vh * (vh < 500 ? 0.69 : 0.8)) / (CH * 0.86);
     fitScale = Math.min(wFit, hFit);
+    tilt0 = portrait ? 27 : 44;
+    closedZoom = portrait ? Math.max(1.1, Math.min((vw * 0.79) / CW, (vh * 0.55) / CH) / fitScale) : 1.1;
     lastP = -1;
   }
 
   const navItems = [...document.querySelectorAll(".index-rail a")];
   const railFill = $(".rail-fill");
-  const readout = $(".index-readout");
-  const roNum = $(".ro-num"), roName = $(".ro-name"), icNow = $(".ic-now");
+  const roName = $(".ro-name"), count = $(".index-count"), icNow = $(".ic-now");
   navItems.forEach((a) => (a.style.top = `${+a.dataset.p * 100}%`));
-  let activeIdx = -1, swapTimer = 0;
+  let activeIdx = -1;
   const hint = $(".hint");
   const endHint = $(".end-hint");
 
@@ -342,19 +347,23 @@
       a.classList.toggle("past", +a.dataset.p <= p + 1e-4 && i !== best);
     });
     if (best !== activeIdx) {
-      const first = activeIdx < 0;
+      // Only the chapter line changes, at once and in step with the page. The
+      // section name above it is fixed text and is never touched from here.
       activeIdx = best;
-      const a = navItems[best];
-      const apply = () => {
-        roNum.textContent = a.dataset.num === "·" ? ALBUM.title : a.dataset.num;
-        roName.textContent = a.dataset.name;
-        const spreadNo = Math.min(5, Math.max(0, best));
-        icNow.textContent = String(best === navItems.length - 1 ? 0 : spreadNo).padStart(2, "0");
-        readout.classList.remove("swap");
-      };
-      clearTimeout(swapTimer);
-      if (first) apply(); else { readout.classList.add("swap"); swapTimer = setTimeout(apply, 280); }
+      const c = chapter();
+      roName.textContent = c.label;
+      count.style.visibility = c.n ? "visible" : "hidden";
+      if (c.n) icNow.textContent = String(c.n).padStart(2, "0");
+      if (window.__album && window.__album.onChapter) window.__album.onChapter(c);
     }
+  }
+
+  // where the reader is: the cover, a numbered spread (n = 1–5) or the end
+  function chapter() {
+    const a = navItems[Math.max(0, activeIdx)];
+    const n = a.dataset.num === "·" ? 0 : activeIdx;
+    return { n, of: navItems.length - 2, label: n ? `${a.dataset.num} · ${a.dataset.name}` : a.dataset.name,
+      first: n ? artworks.findIndex((x) => x.spread === n) : -1 };
   }
 
   /* ---------- parallax --------------------------------------------------
@@ -370,8 +379,8 @@
 
   function applyCamera() {
     const c = camC;
-    const s = fitScale * (1 + 0.1 * (1 - c));
-    const tilt = 44 - 4 * c - ptr.y * 2.2;
+    const s = fitScale * (closedZoom + (1 - closedZoom) * c);
+    const tilt = tilt0 - 4 * c - ptr.y * 2.2;
     const yaw = ptr.x * 3.2;
     world.style.transform =
       `translate3d(${(-ptr.x * 10).toFixed(2)}px, calc(${(-2 + 3 * c).toFixed(2)}vh + ${(-ptr.y * 8).toFixed(2)}px), 0) ` +
@@ -480,6 +489,8 @@
 
   // debug/testing hook: window.__album.set(0.5)
   window.__album = {
+    chapter,
+    onChapter: null,
     set: (p) => { target = current = p; lastP = -1; render(p); },
     // the page around it stops the drawing loop while the book is out of sight
     run: (on) => { awake = on; if (on && !loop) { prevT = performance.now(); loop = requestAnimationFrame(tick); } },

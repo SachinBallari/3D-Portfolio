@@ -57,10 +57,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
    FINDER WINDOW
    ============================================================ */
 .stage{position:absolute;inset:28px 0 92px;display:grid;place-items:center;padding:16px;pointer-events:none}
-.finder{pointer-events:auto;width:min(1080px,100%);height:min(640px,100%);display:grid;grid-template-columns:200px 1fr;border-radius:var(--win-radius);overflow:hidden;
+.finder{pointer-events:auto;width:min(1080px,100%);height:min(640px,100%);display:grid;grid-template-columns:212px 1fr;border-radius:var(--win-radius);overflow:hidden;
   background:var(--pane);
   box-shadow:0 0 0 .5px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.18) inset,0 30px 80px rgba(10,6,30,.42),0 10px 24px rgba(10,6,30,.22);
   transform-origin:50% 60%;will-change:transform,opacity}
+/* like a macOS window that is not in front yet */
+.light{transition:background-color .35s,box-shadow .35s}
+.is-idle .light{background:#d3d2d9;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.title{transition:color .35s}.is-idle .title{color:#8b8a93}
 .finder.is-closed{visibility:hidden;pointer-events:none}
 
 /* sidebar */
@@ -77,7 +81,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
 .light.red:active{filter:brightness(.82)}
 .side-group{display:flex;flex-direction:column;gap:1px}
 .side-label{font-size:12px;font-weight:600;color:#77767f;padding:0 10px 5px}
-.side-item{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:6px;font-size:13px;color:var(--sidebar-ink);text-align:left;width:100%;cursor:default;transition:background-color .15s}
+.side-item{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:6px;font-size:13px;color:var(--sidebar-ink);text-align:left;width:100%;white-space:nowrap;cursor:default;transition:background-color .15s}
 .side-item svg{flex:none;color:var(--tint)}
 button.side-item:hover{background:rgba(0,0,0,.05)}
 .side-item.active{background:rgba(0,0,0,.09)}
@@ -243,13 +247,16 @@ button.crumb:hover{background:var(--hover)}
   .item{padding:6px 6px 8px}
   .item .sub{font-size:12px}
   .item .ico svg{width:76px}
+  .dock-sep{margin-inline:2px}
+  .m-head{display:block}.m-head p{margin-top:2px}
   .m-seg{margin-right:0}
   .m-seg button{padding:0 9px;font-size:12px}
   .finder.is-media .title,.finder.is-media #btnFwd{display:none}
   .menubar .hide-sm{display:none}
-  .dock-item{width:calc(42px * var(--s));height:calc(42px * var(--s))}
-  .dock{height:58px;gap:5px;padding-bottom:7px;border-radius:18px}
+  .dock-item{--d:min(42px,calc((100vw - 66px)/7));width:calc(var(--d) * var(--s));height:calc(var(--d) * var(--s))}
+  .dock{height:58px;gap:4px;padding-bottom:7px;border-radius:18px}
   .dock-item .tip{display:none}
+  .dock-item::before{content:"";position:absolute;inset:-8px -2px}
   .stage{inset:28px 0 142px;padding:10px 10px 0}
   .v-hint{display:none}
   .v-bar .lights{display:none}
@@ -355,7 +362,7 @@ button.crumb:hover{background:var(--hover)}
 
   <!-- Finder window -->
   <div class="stage">
-    <section class="finder is-closed" id="finder" aria-label="Finder, Projects">
+    <section class="finder is-closed" id="finder" aria-label="Finder, Selected Projects">
       <aside class="sidebar">
         <div class="lights">
           <button class="light red" data-close-finder aria-label="Close window"><svg width="6" height="6" viewBox="0 0 6 6" stroke="#7a1a14" stroke-width="1.2" stroke-linecap="round"><path d="M1 1l4 4M5 1 1 5"/></svg></button>
@@ -370,11 +377,11 @@ button.crumb:hover{background:var(--hover)}
           </button>
           <button class="side-item" data-go="uiux">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z"/></svg>
-            Projects
+            Selected Projects
           </button>
           <button class="side-item" data-go="cs2">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z"/></svg>
-            Case Study 2
+            Interactive Prototypes
           </button>
         </nav>
         <div class="side-group" aria-hidden="true">
@@ -395,7 +402,7 @@ button.crumb:hover{background:var(--hover)}
           </div>
           <button class="nav-btn" id="btnBack" aria-label="Back" disabled><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1 1.5 7 7 13"/></svg></button>
           <button class="nav-btn" id="btnFwd" aria-label="Forward" disabled><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1l5.5 6L2 13"/></svg></button>
-          <div class="title" id="title">Projects</div>
+          <div class="title" id="title">Selected Projects</div>
           <div class="spacer"></div>
           <div class="m-seg" id="mSeg" role="group" aria-label="Library">
             <button type="button" data-media="photos" aria-pressed="false">Photography</button>
@@ -493,8 +500,8 @@ const project = p => ({ name: p.name, sub: p.about, src: p.src, preview: `previe
 const CONFIG = {
   reopenDelay: 1500,           // ms before the Finder window comes back after closing
   folders: {
-    uiux: { title: 'Projects',     glyph: 'pen', items: SITE.projects.map(project) },
-    cs2:  { title: 'Case Study 2', glyph: 'pen', items: SITE.caseStudy2.map(project) }
+    uiux: { title: 'Selected Projects',      glyph: 'pen', items: SITE.projects.map(project) },
+    cs2:  { title: 'Interactive Prototypes', glyph: 'pen', items: SITE.caseStudy2.map(project) }
   }
 };
 
@@ -508,7 +515,7 @@ const MEDIA = {
   videos:   { title: 'Film',        label: 'Film',        noun: ['film', 'films'],             base: '../camera/video/',  type: 'video', files: SITE.media.films,
               poster: f => 'posters/' + f.replace(/\.mp4$/, '.jpg'),   // stills made from these same clips
               seconds: SITE.media.filmSeconds },
-  drawings: { title: 'Sketchbook',  label: 'Drawings, 2020–2023', noun: ['drawing', 'drawings'], base: '../album/assets/artwork/', type: 'image', files: SITE.media.drawings }
+  drawings: { title: 'Sketchbook',  label: 'Sketchbook', years: '2020–2023', noun: ['drawing', 'drawings'], base: '../album/assets/artwork/', type: 'image', files: SITE.media.drawings }
 };
 /* ===================================================================== */
 const $ = s => document.querySelector(s);
@@ -593,12 +600,13 @@ function render(){
 /* ---------- Photos / Videos / Drawings ---------- */
 const srcOf = (m, f) => m.base + encodeURI(f).replace(/#/g, '%23');
 const mmss = t => { t = Math.round(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const about = f => SITE.describe[f] || '';      // what each picture shows (js/site-content.js)
 let mediaObs = null;
 function renderMedia(loc){
   const m = MEDIA[loc], n = m.files.length;
   let head = content.querySelector('.m-head');
   if (!head) { head = document.createElement('div'); head.className = 'm-head'; content.insertBefore(head, grid); }
-  head.innerHTML = `<h2>${m.label}</h2><p>${n} ${n === 1 ? m.noun[0] : m.noun[1]}</p>`;
+  head.innerHTML = `<h2>${m.label}</h2><p>${n} ${n === 1 ? m.noun[0] : m.noun[1]}${m.years ? ' · ' + m.years : ''}</p>`;
   grid.innerHTML = '';
   if (mediaObs) mediaObs.disconnect();
   mediaObs = new IntersectionObserver(es => es.forEach(e => {
@@ -611,7 +619,7 @@ function renderMedia(loc){
     el.type = 'button';
     el.className = 'm-tile';
     el.setAttribute('role', 'listitem');
-    el.setAttribute('aria-label', `${m.type === 'video' ? 'Play' : 'Open'} ${m.noun[0]} ${i + 1} of ${n}`);
+    el.setAttribute('aria-label', `${m.type === 'video' ? 'Play' : 'Open'} ${m.noun[0]} ${i + 1} of ${n}: ${about(f)}`);
     let media;
     media = document.createElement('img');
     media.alt = ''; media.decoding = 'async';
@@ -650,11 +658,11 @@ function showMedia(){
   if (m.type === 'video') {
     el = document.createElement('video');
     el.controls = true; el.playsInline = true; el.autoplay = true; el.preload = 'auto';
-    el.poster = srcOf(m, m.poster(f));
+    el.poster = srcOf(m, m.poster(f)); el.setAttribute('aria-label', about(f));
     el.src = srcOf(m, f);
   } else {
     el = document.createElement('img');
-    el.alt = `${m.noun[0][0].toUpperCase() + m.noun[0].slice(1)} ${mvIdx + 1} of ${n}`;
+    el.alt = about(f);
     el.src = srcOf(m, f);
   }
   mvStage.prepend(el);
@@ -843,7 +851,7 @@ function openViewer(item, el){
   lastIcon = el.querySelector('.ico') || el;
   const folderTitle = titleOf(here());
   vTitle.textContent = item.name;
-  vBackLabel.textContent = 'Back to ' + (here() === 'uiux' ? 'projects' : folderTitle);
+  vBackLabel.textContent = 'Back to ' + folderTitle;
   vBody.innerHTML = '';
 
   let frame = null, loader = null;
@@ -915,6 +923,26 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Backspace' && !e.target.closest('input,textarea')) { e.preventDefault(); goBack(); }
 });
 
+// Asked for by name ("Explore projects"): always the Projects folder, whatever
+// was open before. Nothing is animated, so it is right on the first frame.
+function showProjects(){
+  if (mediaOpen) { mediaOpen = false; mv.hidden = true; mvStage.querySelectorAll('img,video').forEach(x => { if (x.pause) x.pause(); x.remove(); }); }
+  if (viewerOpen) {
+    viewer.getAnimations().forEach(a => { a.onfinish = null; a.cancel(); });
+    viewer.hidden = true; vBody.innerHTML = ''; delete viewer.dataset.closing; viewerOpen = false;
+  }
+  tellScreen();
+  findEl.value = '';
+  if (!finderOpen) { openFinder(); return; }
+  hist = ['root', 'uiux']; idx = 1; render();
+}
+addEventListener('message', e => {
+  if (e.source !== window.parent || !e.data) return;
+  if (e.data.finder === 'projects') showProjects();
+  else if (e.data.finder === 'live' || e.data.finder === 'idle') document.body.classList.toggle('is-idle', e.data.finder === 'idle');
+});
+if (window.parent !== window) document.body.classList.add('is-idle');   // until the page says it is in use
+
 /* ---------- Dock: shortcuts to the rest of the portfolio ----------
    Case studies opens this Finder. The others ask the page around the
    laptop to go somewhere: the camera, the drawings, the about card,
@@ -943,7 +971,7 @@ DOCK.forEach(d => {
 });
 const dockItems = [...dock.querySelectorAll('.dock-item')];
 const MAG = 1.5, RANGE = 150;
-let raf = 0, mx = null;
+let raf = 0, mx = null, mag = MAG;
 function magnify(){
   raf = 0;
   dockItems.forEach(it => {
@@ -951,10 +979,12 @@ function magnify(){
     const r = it.getBoundingClientRect();
     const d = Math.abs(mx - (r.left + r.width / 2));
     const t = Math.min(d / RANGE, 1);
-    it.style.setProperty('--s', (1 + (MAG - 1) * Math.cos(t * Math.PI / 2)).toFixed(3));
+    it.style.setProperty('--s', (1 + (mag - 1) * Math.cos(t * Math.PI / 2)).toFixed(3));
   });
 }
-if (!reduce && matchMedia('(hover:hover)').matches) {
+// Only for a real mouse, and only as far as the screen has room for: the row grows by about 1.7 icons at full size.
+if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  dock.addEventListener('mouseenter', () => { mag = 1 + (MAG - 1) * Math.max(0, Math.min(1, (innerWidth - 16 - dock.offsetWidth) / (dockItems[0].offsetWidth * 1.75))); });
   dock.addEventListener('mousemove', e => { mx = e.clientX; dock.classList.add('tracking'); if (!raf) raf = requestAnimationFrame(magnify); });
   dock.addEventListener('mouseleave', () => { mx = null; dock.classList.remove('tracking'); if (!raf) raf = requestAnimationFrame(magnify); });
 }

@@ -5,10 +5,12 @@
    bridge script) sits in its own pinned stage right after the frame
    animation. Its scroll is driven by this page:
 
-     1. HAND-OFF   The last frame of sequence 3 (the closed "Album" book
-                   on the desk) is held on screen and eased so its book
-                   lands exactly on the album's own cover, while the album
-                   fades in on top. The two books become one.
+     1. HAND-OFF   The last frame of sequence 3 (the closed sketchbook on
+                   the desk) is held ON TOP of the album and eased until its
+                   book lies exactly on the album's own cover, then it fades
+                   away. The album is already there underneath, so nothing
+                   empty can show around the held picture and the cover
+                   lettering never dips.
      2. ALBUM      Scrolling opens the album and turns its pages
                    (album progress 0 → 1). Scrolling up plays it all back
                    and returns into the animation.
@@ -73,27 +75,23 @@
   }
 
   /* ---------- the held last frame ---------- */
-  // Copy the main canvas while it shows the last frame, so the hand-off
-  // starts from exactly the picture that is on screen.
-  function grabStill(st) {
-    if (!st || st.seq !== OPTIONS.lastSeq || st.frame !== OPTIONS.lastFrame || st.phase) return;
-    var c = FS.canvas();
-    if (!c || !c.width) return;
-    if (still.width !== c.width || still.height !== c.height) { still.width = c.width; still.height = c.height; }
-    sctx.drawImage(c, 0, 0);
-    haveStill = true;
-  }
-  // fallback (e.g. the page was opened part-way down): draw the last frame
-  function drawStillFromFrames() {
+  // The WHOLE last frame, not just the part the window shows: a phone crops
+  // the sides of the film, and they come into view as the book is eased back.
+  function drawStill() {
     var seq = null;
     FS.sequences.forEach(function (q) { if (q.key === OPTIONS.lastSeq) seq = q; });
     if (!seq) return;
     var i = seq.nearestLoaded(OPTIONS.lastFrame - 1);
     if (i !== OPTIONS.lastFrame - 1) { seq.startLoading(); return; }
-    var f = seq.frames[i], c = FS.canvas();
-    still.width = c.width; still.height = c.height;
-    var sc = Math.max(c.width / f.sw, c.height / f.sh), dw = f.sw * sc, dh = f.sh * sc;
-    sctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    var f = seq.frames[i], c = FS.canvas(), m = FS.frameToStage(OPTIONS.lastSeq);
+    if (!m || !c.width) return;
+    var k = Math.min(c.width / vw, 2560 / m.w);          // same sharpness as the film, within reason
+    still.width = Math.round(m.w * k); still.height = Math.round(m.h * k);
+    sctx.imageSmoothingQuality = 'high';
+    sctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, still.width, still.height);
+    still.style.left = m.x + 'px'; still.style.top = m.y + 'px';
+    still.style.width = m.w + 'px'; still.style.height = m.h + 'px';
+    still.style.transformOrigin = (-m.x) + 'px ' + (-m.y) + 'px';   // the matrix is in stage px
     haveStill = true;
   }
 
@@ -117,24 +115,27 @@
     }
     if (stage.style.visibility !== 'visible') send({ album: 'wake' });
     stage.style.visibility = 'visible';
-    if (!haveStill) drawStillFromFrames();
+    if (!haveStill) drawStill();
     var h = clamp01(y / handPx);
     var p = clamp01((y - handPx) / albumPx);
 
-    // 1) hand-off: the held frame's book moves onto the album's cover,
-    //    the album fades in over it
+    // 1) hand-off: the held frame's book moves onto the album's cover, then clears
     var Qf = bookQuad();
     if (h < 1) send({ album: 'measure' });
     if (Qf && coverQuad) {
       var e = smooth(h);
       var H = mul3(squareToQuad(lerpQuad(Qf, coverQuad, e)), inv3(squareToQuad(Qf)));
       still.style.transform = css3(H);
+      // its edges melt into the album's own desk as it draws back
+      var m1 = (e * 16).toFixed(2) + '%', m2 = (100 - e * 16).toFixed(2) + '%';
+      var g = 'transparent, #000 ' + m1 + ', #000 ' + m2 + ', transparent)';
+      still.style.webkitMaskImage = still.style.maskImage = h > 0 ? 'linear-gradient(90deg, ' + g + ', linear-gradient(' + g : 'none';
     }
     still.style.visibility = h < 1 ? 'inherit' : 'hidden';
-    // the swap happens once the two books are lined up (short, so the two
-    // cover designs never sit on top of each other for long)
-    var fade = smooth(clamp01((h - 0.55) / 0.3));
-    frame.style.opacity = fade.toFixed(3);
+    // the swap happens once the two books are lined up
+    var fade = coverQuad ? smooth(clamp01((h - 0.72) / 0.26)) : 0;
+    frame.style.opacity = coverQuad ? '1' : '0';
+    still.style.opacity = (1 - fade).toFixed(3);
     frame.style.pointerEvents = fade > 0.98 && !COARSE ? 'auto' : 'none';
 
     // 2) the album itself
@@ -179,7 +180,6 @@
     handPx = Math.round(OPTIONS.handoff * vh);
     albumPx = Math.round(OPTIONS.album * vh);
     section.style.setProperty('--album-scroll', (handPx + albumPx) + 'px');
-    still.style.width = vw + 'px'; still.style.height = vh + 'px';
     haveStill = false;
     lastP = -1;
     send({ album: 'measure' });
@@ -193,12 +193,13 @@
     still = section.querySelector('.album-stage__still');
     frame = section.querySelector('.album-stage__frame');
     sctx = still.getContext('2d', { alpha: false });
-    FS.onRender(grabStill);
     size();
     cur = -1e9;
     window.addEventListener('scroll', kick, { passive: true });
     window.addEventListener('resize', size);
     window.addEventListener('message', onMessage);
+    // on touch screens the page gets the taps (so swipes scroll it); pass them on
+    stage.addEventListener('click', function (e) { if (COARSE && lastState === 'ALBUM') send({ album: 'tap', x: e.clientX, y: e.clientY }); });
     frame.addEventListener('load', function () { send({ album: 'measure' }); });
     kick();
   }

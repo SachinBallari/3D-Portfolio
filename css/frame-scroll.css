@@ -138,6 +138,10 @@ html, body { margin: 0; padding: 0; }
 }
 .album-stage__still {
   position: absolute;
+  z-index: 1;             /* over the album until the two books are lined up */
+  pointer-events: none;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   left: 0;
   top: 0;
   transform-origin: 0 0;

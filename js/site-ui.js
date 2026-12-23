@@ -71,7 +71,7 @@
     switch (name) {
       case 'top': return 0;
       case 'about': return frameY('1', 190);
-      case 'work': p = pauseOf('2'); return p ? FS.pauseScrollY('2') - p.enterPx - 2 : 0;
+      case 'work': return pauseOf('2') ? frameY('2', 62) : 0;   // the whole laptop, before its screen fills the view
       case 'photography': p = pauseOf('3'); return p ? FS.pauseScrollY('3') - p.enterPx - 2 : 0;
       case 'art': al = albumSpan(); return al ? al.top + al.hand + 4 : 0;
       case 'contact': return contactY();
@@ -103,6 +103,7 @@
   // (the animation only runs while scrolling).
   function jumpTo(name) {
     if (name !== 'top' && name !== 'about') wakeAll();
+    if (name === 'work') finder('projects');
     closeMenu();
     var y = Math.max(0, Math.round(targetY(name)));
     if (window.LaptopScreen && LaptopScreen.isLocked()) LaptopScreen.exit(0);
@@ -116,8 +117,16 @@
     snap();
     requestAnimationFrame(function () { snap(); requestAnimationFrame(snap); });
   }
-  // "See case studies": straight to the laptop, full screen, no animation on the way
-  function openCases() {
+  // Tell the Finder where to be. Anything that names a destination ("Explore
+  // projects", the Projects link, the tour) asks for it; simply returning to
+  // the laptop does not, so an open folder is still there.
+  function finder(m) {
+    var f = document.querySelector('.laptop-screen__frame');
+    try { f.contentWindow.postMessage({ finder: m }, '*'); } catch (e) {}
+  }
+  // Explore projects: straight to the laptop, full screen, with Projects open
+  function openCases() { finder('projects'); openLaptop(); }
+  function openLaptop() {
     if (tour) stopTour();
     var py = FS && FS.pauseScrollY('2');
     if (py == null || !window.LaptopScreen) { jumpTo('work'); return; }
@@ -216,8 +225,7 @@
     landing:     [['1', 1, 14]],
     about:       [['1', 128, 250]],
     work:        [['2', 30, 79]],
-    photography: [['2', 236, 300], ['3', 1, 6]],
-    art:         [['3', 96, 136]]
+    photography: [['2', 236, 300], ['3', 1, 6]]
   };
   var els = {};
   function inRange(st, list) {
@@ -241,6 +249,108 @@
     return null;
   }
 
+  /* ---------- sketchbook label ----------
+     Fixed from the first clear shot of the book to its last page. The album
+     says which chapter is open; only that line and the count change here. */
+  var chapterEl = null, artFirst = 0, nav = null;
+  function syncChapter(st) {
+    if (!chapterEl) return;
+    var end = document.querySelector('.site-end'), film = inRange(st, [['3', 96, 136]]);
+    var on = (film || albumOn()) && !(end && end.getBoundingClientRect().top < window.innerHeight * 0.62);
+    chapterEl.classList.toggle('is-on', on);
+  }
+  function wireChapter() {
+    chapterEl = document.querySelector('[data-chapter]'); if (!chapterEl) return;
+    var name = chapterEl.querySelector('[data-chapter-name]'), count = chapterEl.querySelector('[data-chapter-count]'), open = chapterEl.querySelector('[data-view-art]');
+    window.addEventListener('message', function (ev) {
+      var d = ev.data, f = document.querySelector('.album-stage__frame');
+      if (!d || !f || ev.source !== f.contentWindow) return;
+      if (d.album === 'open') { openArt(d.i); return; }
+      if (d.album !== 'chapter' || !d.chapter) return;
+      var c = d.chapter;
+      if (name.textContent !== c.label) {
+        name.textContent = c.label;
+        if (name.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) name.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      }
+      count.hidden = open.hidden = !c.n;
+      if (c.n) { count.textContent = '0' + c.n + ' / 0' + c.of; artFirst = c.first; }
+    });
+    open.addEventListener('click', function () { openArt(artFirst); });
+  }
+
+  /* ---------- one drawing, enlarged ---------- */
+  var art = null, artI = 0, artReturn = null;
+  function artFile(i) { return 'album/assets/artwork/' + encodeURIComponent(SITE_CONTENT.media.drawings[i]); }
+  function showArt(i) {
+    var L = SITE_CONTENT.media.drawings, img = art.querySelector('img');
+    if (i < 0 || i >= L.length) return;
+    artI = i; zoomArt(false);
+    img.src = artFile(i); img.alt = SITE_CONTENT.describe[L[i]] || 'Drawing ' + (i + 1);
+    art.querySelector('[data-art-count]').textContent = 'Drawing ' + (i + 1) + ' of ' + L.length;
+    art.querySelector('[data-art-prev]').disabled = i === 0;
+    art.querySelector('[data-art-next]').disabled = i === L.length - 1;
+    if (L[i + 1]) new Image().src = artFile(i + 1);
+  }
+  // at 2.5× the picture is panned by scrolling its own box, so it works with a finger, wheel or keys
+  function zoomArt(on, x, y) {
+    var s = art.querySelector('[data-art-stage]'), img = s.querySelector('img'), b = art.querySelector('[data-art-zoom]');
+    var was = img.getBoundingClientRect(), fx = x == null ? .5 : (x - was.left) / was.width, fy = y == null ? .5 : (y - was.top) / was.height;
+    if (on) img.style.width = Math.round(was.width * 2.5) + 'px'; else img.style.width = '';
+    s.classList.toggle('is-zoomed', on);
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Zoom out' : 'Zoom in');
+    if (on) { s.scrollLeft = img.offsetLeft + img.offsetWidth * fx - s.clientWidth / 2; s.scrollTop = img.offsetTop + img.offsetHeight * fy - s.clientHeight / 2; }
+  }
+  function openArt(i) {
+    if (!art || art.open || !window.SITE_CONTENT) return;
+    if (tour) stopTour();
+    artReturn = document.activeElement;
+    root.classList.add('cv-open');
+    art.showModal(); showArt(i | 0);
+  }
+  function wireArt() {
+    art = document.getElementById('art-view'); if (!art) return;
+    var s = art.querySelector('[data-art-stage]'), down = null;
+    var zoomed = function () { return s.classList.contains('is-zoomed'); };
+    art.querySelector('[data-art-prev]').addEventListener('click', function () { showArt(artI - 1); });
+    art.querySelector('[data-art-next]').addEventListener('click', function () { showArt(artI + 1); });
+    art.querySelector('[data-art-zoom]').addEventListener('click', function () { zoomArt(!zoomed()); });
+    art.querySelector('[data-art-close]').addEventListener('click', function () { art.close(); });
+    art.addEventListener('close', function () {
+      root.classList.remove('cv-open');
+      if (artReturn && artReturn.focus) { try { artReturn.focus({ preventScroll: true }); } catch (e) {} }
+    });
+    s.addEventListener('pointerdown', function (e) { down = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; });
+    s.addEventListener('pointerup', function (e) {          // a sideways swipe turns to the next drawing
+      if (!down || zoomed()) return;
+      var dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { showArt(artI + (dx < 0 ? 1 : -1)); down = { used: true }; }
+    });
+    s.addEventListener('click', function (e) {
+      if (down && down.used) { down = null; return; }
+      if (e.target.tagName === 'IMG') zoomArt(!zoomed(), e.clientX, e.clientY); else if (!zoomed()) art.close();
+    });
+    art.addEventListener('wheel', function (e) { if (!zoomed()) e.preventDefault(); }, { passive: false });
+    window.addEventListener('keydown', function (e) {
+      if (!art.open) return;
+      if (/^(Page|Home|End)/.test(e.key) || (/^Arrow/.test(e.key) && !zoomed())) { e.preventDefault(); e.stopImmediatePropagation(); }
+      if (zoomed()) return;
+      if (e.key === 'ArrowLeft') showArt(artI - 1); else if (e.key === 'ArrowRight') showArt(artI + 1);
+    }, true);
+  }
+
+  /* ---------- about: the rest of it on request ---------- */
+  function setAbout(v) {
+    var p = document.querySelector('[data-about]'), b = document.querySelector('[data-about-more]');
+    if (!p || !b || p.classList.contains('is-open') === v) return;
+    p.classList.toggle('is-open', v); root.classList.toggle('about-open', v);
+    b.setAttribute('aria-expanded', String(v)); b.querySelector('span').textContent = v ? 'Show less' : 'More about me';
+    if (!v) p.scrollTop = 0;
+  }
+  function wireAbout() {
+    var b = document.querySelector('[data-about-more]');
+    if (b) b.addEventListener('click', function () { setAbout(b.getAttribute('aria-expanded') !== 'true'); });
+  }
+
   /* ---------- nav bar visibility ---------- */
   var onLanding = true, hovering = false, hoverTimer = 0;
   function setHover(v) {
@@ -248,7 +358,20 @@
     if (v) { hovering = true; syncNav(); }
     else hoverTimer = setTimeout(function () { hovering = false; syncNav(); }, 350);
   }
-  function syncNav() { root.classList.toggle('nav-show', onLanding || hovering || TOUCH || menuOpen); }
+  // On the way into (and out of) a screen the bar steps aside before that
+  // screen's own controls reach it, and comes back once the view is clear.
+  // where the Finder window's top edge is on the page (its layout is in laptop/finder-screen.html)
+  function finderTop() {
+    var q = window.LaptopScreen && LaptopScreen.screenQuad(), f = document.querySelector('.laptop-screen__frame');
+    if (!q || !f || !f.offsetHeight) return Infinity;
+    var h = f.offsetHeight, top = Math.min(q[0][1], q[1][1]), tall = Math.min(q[2][1], q[3][1]) - top;
+    return top + tall * (44 + Math.max(0, (h - 792) / 2)) / h;
+  }
+  var moving = false;
+  function syncNav() {
+    root.classList.toggle('nav-show', onLanding || hovering || TOUCH || menuOpen);
+    root.classList.toggle('nav-clear', moving);
+  }
 
   /* ---------- menu on small screens ---------- */
   var menuOpen = false;
@@ -276,11 +399,13 @@
      Scrolling still leaves, as before. These buttons do the same for
      touch and keyboard, and step aside while a case study, photo or film
      is open (those have their own way back). */
-  var inner = { laptop: false, camera: false };
+  var inner = { laptop: false, camera: false }, finderLive = false;
   function syncLeave() {
     var el = document.querySelector('[data-leave]'); if (!el) return;
     var l = !!(window.LaptopScreen && LaptopScreen.isLocked()), c = !!(window.CameraScreen && CameraScreen.isLocked());
     el.classList.toggle('is-on', (l && !inner.laptop) || (c && !inner.camera));
+    // the Finder window looks inactive (grey buttons) until it can be used
+    if (l !== finderLive) { finderLive = l; finder(l ? 'live' : 'idle'); }
   }
   function wireLeave() {
     document.querySelectorAll('[data-leave-dir]').forEach(function (b) {
@@ -318,7 +443,7 @@
     var st = document.querySelector('.frame-scroll'); if (!st) return;
     st.addEventListener('click', function (e) {
       var d = deviceAt(e.clientX, e.clientY);
-      if (d === 'laptop') openCases(); else if (d === 'camera') openCamera();
+      if (d === 'laptop') openLaptop(); else if (d === 'camera') openCamera();
     });
     if (!TOUCH) st.addEventListener('mousemove', function (e) { st.style.cursor = deviceAt(e.clientX, e.clientY) ? 'pointer' : ''; }, { passive: true });
   }
@@ -372,9 +497,16 @@
       if (els[k]) els[k].classList.toggle('is-on', on);
     });
     root.classList.toggle('at-about', !!(els.about && els.about.classList.contains('is-on')));
+    if (els.about && !els.about.classList.contains('is-on')) setAbout(false);
     onLanding = !!(els.landing && els.landing.classList.contains('is-on'));
+    moving = !!(st && !albumOn() && (st.phase || (root.getAttribute('data-laptop-state') === 'LAPTOP_APPROACH' && finderTop() < 68)));
+    if (moving && menuOpen) closeMenu();
     syncNav();
     var cur = currentSection(st);
+    syncChapter(st);
+    // over the footage, which is dark in both modes, the bar uses the dark tokens
+    if (!nav) nav = document.querySelector('.site-nav');
+    if (nav) nav.classList.toggle('on-film', !onLanding && cur !== 'contact');
     document.querySelectorAll('.site-nav__links a, .site-menu a[data-go]').forEach(function (a) {
       var isCur = a.dataset.go === cur;
       a.classList.toggle('is-current', isCur);
@@ -420,6 +552,7 @@
   function startTour() {
     stopTour();
     wakeAll();
+    finder('projects');
     if (window.LaptopScreen && LaptopScreen.isLocked()) LaptopScreen.exit(0);
     if (window.CameraScreen && CameraScreen.isLocked()) CameraScreen.exit(0);
     // One continuous move through every checkpoint. Speed ramps down as the
@@ -641,6 +774,9 @@
     wireDevices();
     wireLazy();
     wireCounts();
+    wireChapter();
+    wireArt();
+    wireAbout();
     // Home / End go to the top and the footer directly, past the screens
     window.addEventListener('keydown', function (e) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -669,7 +805,7 @@
     });
 
     // nav bar: comes in at the top edge, stays while the pointer is on it
-    var zone = document.querySelector('.site-nav-zone'), nav = document.querySelector('.site-nav');
+    var zone = document.querySelector('.site-nav-zone'); nav = document.querySelector('.site-nav');
     if (zone) zone.addEventListener('mouseenter', function () { setHover(true); });
     if (nav) {
       nav.addEventListener('mouseenter', function () { setHover(true); });

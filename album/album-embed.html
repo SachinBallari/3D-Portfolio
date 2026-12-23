@@ -74,9 +74,9 @@
   </main>
 
   <nav class="index" aria-label="Sketchbook sections">
-    <div class="index-readout" aria-live="polite">
+    <div class="index-readout">
       <span class="ro-num">Sketchbook</span>
-      <span class="ro-name">Cover</span>
+      <span class="ro-name" aria-live="polite">Cover</span>
     </div>
     <div class="index-rail">
       <i class="rail-fill"></i>
@@ -86,7 +86,7 @@
       <a href="#" data-p="0.58"  data-num="III" data-name="Icons"><b></b><span>III · Icons</span></a>
       <a href="#" data-p="0.763" data-num="IV"  data-name="Character"><b></b><span>IV · Character</span></a>
       <a href="#" data-p="0.895" data-num="V"   data-name="Fin"><b></b><span>V · Fin</span></a>
-      <a href="#" data-p="1"     data-num="·"   data-name="Closed"><b></b><span>Closed</span></a>
+      <a href="#" data-p="1"     data-num="·"   data-name="End of book"><b></b><span>End of book</span></a>
     </div>
     <div class="index-count"><span class="ic-now">00</span><span class="ic-of">/ 05</span></div>
   </nav>
@@ -128,11 +128,21 @@
       return marks.map(function (m) { var r = m.getBoundingClientRect(); return [r.left, r.top]; });
     }
 
+    // the page around it carries the section label, so it is told where the reader is
+    window.__album.onChapter = function (c) { post({ album: 'chapter', chapter: c }); };
+    // a drawing was chosen: the page around it shows it enlarged
+    function openAt(el) {
+      var a = el && el.closest && el.closest('.art');
+      if (a) post({ album: 'open', i: +a.dataset.i });
+    }
+    document.addEventListener('click', function (e) { openAt(e.target); });
+
     window.addEventListener('message', function (ev) {
       var d = ev.data;
       if (!d || ev.source !== window.parent || d.album == null) return;
       if (d.album === 'progress') window.__album.set(d.p);
       else if (d.album === 'sleep' || d.album === 'wake') window.__album.run(d.album === 'wake');
+      else if (d.album === 'tap') openAt(document.elementFromPoint(d.x, d.y));   // touch: the page passes taps on
       else if (d.album === 'measure') post({ album: 'cover', quad: coverQuad(), w: innerWidth, h: innerHeight });
     });
 
@@ -155,6 +165,7 @@
       post({ album: 'goto', p: +a.dataset.p });
     }, true);
     post({ album: 'ready' });
+    post({ album: 'chapter', chapter: window.__album.chapter() });
   })();
   </script>
 </body>

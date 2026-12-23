@@ -22,6 +22,7 @@ const same = (a, b, m) => ok(a.length === b.length && a.every((x, i) => x === b[
 same(list('photographyMedia').map(f => f.replace('photos/', '')), C.media.photos, 'camera and laptop photo lists differ');
 same(list('videographyMedia').map(f => f.replace('video/', '')), C.media.films, 'camera and laptop film lists differ');
 const art = vm.runInNewContext(fs.readFileSync('album/config.js', 'utf8') + ';artworks').map(a => a.src);
-same([...art].sort(), [...C.media.drawings].sort(), 'sketchbook and laptop drawing lists differ');
+same(art, C.media.drawings, 'sketchbook and laptop drawing lists differ (the order matters: the enlarged view uses it)');
+for (const f of [...C.media.photos, ...C.media.films, ...C.media.drawings]) ok(C.describe[f], 'no description for ' + f);
 console.log(`${C.media.photos.length} photographs, ${C.media.films.length} films, ${C.media.drawings.length} drawings`);
 console.log(bad ? `${bad} problem(s)` : 'All good: nothing missing, nothing shared between projects.'); process.exit(bad ? 1 : 0);

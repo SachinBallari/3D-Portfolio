@@ -189,6 +189,7 @@
 
   function distanceBlur(screenH) {
     var t = clamp01((OPTIONS.sharpAt - screenH / vh) / (OPTIONS.sharpAt - 0.05));
+    if (vh < 500) return 0;      // phones held sideways: the display is tiny, and browsers mirror its edges when they blur it
     return OPTIONS.farBlur * Math.pow(t, OPTIONS.blurCurve);
   }
 

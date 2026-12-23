@@ -56,8 +56,8 @@ a{color:inherit;text-decoration:none}
 .keycap .ico{font-size:calc(3.4*var(--u))}
 .keycap:hover{background:rgba(255,255,255,.1)}
 .off{position:relative;pointer-events:none;cursor:default}
-.off>.ico{opacity:.28}
-.off::after{content:"";position:absolute;right:16%;top:16%;width:calc(2.6*var(--u));height:calc(2.6*var(--u));opacity:.75;
+.off>.ico{opacity:.2}
+.off::after{content:"";position:absolute;right:16%;top:16%;width:calc(1.8*var(--u));height:calc(1.8*var(--u));opacity:.32;
   background:linear-gradient(45deg,transparent 44%,#9a9a9a 44% 56%,transparent 56%),
              linear-gradient(-45deg,transparent 44%,#9a9a9a 44% 56%,transparent 56%)}
 .keycap.off{position:absolute;border-color:#555;color:#666}
@@ -154,8 +154,15 @@ a{color:inherit;text-decoration:none}
 
 /* upright display: the menu keeps its shape at the top, the gallery uses the full height */
 @container (max-aspect-ratio: 9/10){
-  .m-list{right:calc(4*var(--u))}
-  #home{top:14cqh}
+  /* the menu sits in the middle of the display; rows line up with the category column and are a full finger tall */
+  .m-list{right:calc(4*var(--u));gap:calc(.6*var(--u))}
+  .m-cats{gap:calc(.6*var(--u))}
+  .m-row,.m-cat{height:calc(17*var(--u))}
+  .m-row{font-size:calc(6*var(--u))}
+  .m-row .val{font-size:calc(4*var(--u))}
+  .m-cat.off{background:#161616}
+  #home{top:calc((100cqh - 96*var(--u))/2 - 3cqh)}
+  #home .rule.bot{top:calc(92*var(--u))}
   #home .scroll,#home .keycap{display:none}
   .g-grid{height:auto;bottom:calc(16*var(--u) + env(safe-area-inset-bottom));right:calc(4*var(--u));grid-auto-rows:calc(46*var(--u))}
   #gallery .scroll{display:none}
@@ -194,6 +201,7 @@ a{color:inherit;text-decoration:none}
   <div id="videography-media" hidden></div>
 </div>
 
+<script src="../js/site-content.js"></script>
 <script>
 /* ==========================================================================
    YOUR CONTENT
@@ -259,6 +267,7 @@ const VIDEO_EXT = /\.(mp4|m4v|webm|mov|ogv)(?:[?#]|$)/i;
 // Encode each path segment so names with spaces, '#', '%' etc. load correctly; full URLs pass through.
 const encodePath = p => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(p) ? p
   : p.split('/').map(seg => { try { return encodeURIComponent(decodeURIComponent(seg)); } catch (e) { return encodeURIComponent(seg); } }).join('/');
+const about = (window.SITE_CONTENT && window.SITE_CONTENT.describe) || {};
 // Display names follow Sony numbering (stills 100-0001, movies C0001) unless an entry has a title.
 const normalize = (list, isMovie) => (Array.isArray(list) ? list : []).map(item => {
   const o = typeof item === 'string' ? { src: item } : { ...item };
@@ -268,6 +277,8 @@ const normalize = (list, isMovie) => (Array.isArray(list) ? list : []).map(item 
   // films show a still from the same clip (video/posters/), so the gallery does not fetch the films themselves
   if (o.type === 'video' && !o.poster) o.poster = item.src ? undefined : String(item).replace(/^video\//, 'video/posters/').replace(/\.[a-z0-9]+$/i, '.jpg');
   if (o.poster) o.poster = encodePath(o.poster);
+  // what it shows, for screen readers (js/site-content.js); the display keeps the camera's own numbering
+  o.alt = o.alt || about[decodeURIComponent(o.src).split('/').pop()];
   return o;
 }).filter(Boolean).map((o, i) => {
   const n = String(i + 1).padStart(4, '0');
@@ -277,7 +288,7 @@ const normalize = (list, isMovie) => (Array.isArray(list) ? list : []).map(item 
 
 const SECTIONS = [
   { id: 'photography', label: 'Photography', short: 'PHOTO', icon: 'cam',   empty: 'No images.', items: normalize(photographyMedia, false) },
-  { id: 'videography', label: 'Videography', short: 'MOVIE', icon: 'movie', empty: 'No movies.', items: normalize(videographyMedia, true) },
+  { id: 'videography', label: 'Film',        short: 'MOVIE', icon: 'movie', empty: 'No films.', items: normalize(videographyMedia, true) },
 ];
 
 /* ---------------- Icons ---------------- */

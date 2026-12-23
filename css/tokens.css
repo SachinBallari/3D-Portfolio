@@ -25,6 +25,7 @@
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
   --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px;
   --page: clamp(20px, 4.4vw, 80px);           /* the one page margin */
+  --nav-safe: calc(84px + env(safe-area-inset-top));   /* the navigation bar's space: nothing else sits in it */
 
   /* Shape */
   --r-s: 8px; --r-m: 12px; --r-l: 20px; --r-xl: 28px; --r-full: 999px;
@@ -68,7 +69,7 @@ html[data-mode="light"] {
   --ink: #1b1713; --ink-2: rgba(27, 23, 19, .8); --ink-3: #655e55;
   --line: rgba(73, 51, 38, .18);
   --accent: #d6aa70; --accent-hover: #c99a5c; --on-accent: #1d150d; --accent-text: #7c4f17;
-  --scrim: 245, 240, 231;
+  --scrim: 238, 221, 196;                     /* warm lamp light, not white, so the wood keeps its colour */
 
   --glass-bg: rgba(250, 247, 240, .56);
   --glass-solid: #faf7f0;

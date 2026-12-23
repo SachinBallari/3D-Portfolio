@@ -67,6 +67,7 @@
     <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8 11v5.500M8 7.800v.1M12 16.500V11M12 13.500c0-3.300 4.500-3.300 4.500 0v3"/></symbol>
     <symbol id="i-behance" viewBox="0 0 24 24"><path d="M3 6.500h5a2.700 2.700 0 0 1 0 5.500H3zM3 12h5.500a2.900 2.900 0 0 1 0 5.800H3zM14 14.200h7a3.500 3.500 0 1 0-1 2.500M15 6.800h5"/></symbol>
     <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.700"/><path d="M16.800 7.200v.1"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.500 8v5M8 10.500h5"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
   </svg>
   <div class="site-ui">
@@ -103,8 +104,9 @@
     <section class="ui-landing ui-fade is-on" data-show="landing" aria-labelledby="landing-title">
       <div class="ui-landing__copy">
         <h1 class="t-display" id="landing-title">Sachin S Ballari</h1>
-        <p class="t-component ui-landing__role">Product designer and creative developer</p>
-        <p class="t-body ui-landing__intro">I design digital products and bring them to life through code, motion and storytelling. Electronics and Communication student in Dharwad, open to product design internships.</p>
+        <p class="t-component ui-landing__role">Product Designer &amp; Creative Developer</p>
+        <p class="t-body ui-landing__intro">I design interfaces, build working prototypes and explore photography and film. Currently studying Electronics and Communication Engineering in Dharwad.</p>
+        <p class="t-label ui-landing__open">Open to product design internships.</p>
         <div class="ui-landing__actions">
           <div class="ui-slide glass" data-slide data-lens>
             <span class="ui-slide__fill" aria-hidden="true"></span>
@@ -120,45 +122,51 @@
       </div>
     </section>
 
-    <aside class="ui-about panel ui-fade" data-show="about" aria-labelledby="about-title">
+    <aside class="ui-about panel ui-fade" data-show="about" data-about aria-labelledby="about-title">
       <p class="chapter-no">01 — About Me</p>
-      <h2 class="t-component" id="about-title"><span>Designer. Engineer.</span> <span>Storyteller.</span></h2>
-      <dl class="ui-about__list">
+      <h2 class="t-component" id="about-title">A little about me</h2>
+      <p class="t-label ui-about__intro">I’m Sachin, an Electronics and Communication Engineering student interested in product design, development and visual storytelling.</p>
+      <dl class="ui-about__list" id="about-list">
         <div class="ui-about__row">
           <dt>Product design</dt>
-          <dd><span class="ui-about__text">Research, interaction design, prototypes and design systems in Figma. <span class="ui-about__long">Named Best Designer at the FIGMAVERSE workshop.</span></span>
-            <div class="ui-about__links"><a class="link" href="#work" data-cases>Explore projects<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a></div></dd>
+          <dd>Research, user flows, prototyping and design systems.</dd>
+          <dd class="ui-about__more">Named Best Designer at the FIGMAVERSE workshop.</dd>
         </div>
         <div class="ui-about__row">
-          <dt>Engineering</dt>
-          <dd><span class="ui-about__text">Working front ends in HTML, CSS and JavaScript. <span class="ui-about__long">Raspberry Pi hardware in Python: a surveillance camera and a navigation stick for visually impaired people.</span></span></dd>
+          <dt>Development</dt>
+          <dd>Working interfaces, interactive prototypes and electronics projects.</dd>
+          <dd class="ui-about__more">Built a surveillance camera and a navigation stick for visually impaired people, both with Raspberry Pi and Python.</dd>
         </div>
         <div class="ui-about__row">
-          <dt>Creative practice</dt>
-          <dd><span class="ui-about__text">Photography, film and portrait drawing. <span class="ui-about__long">I lead my college’s media team.</span></span>
-            <div class="ui-about__links"><a class="link" href="#photography" data-camera>Photography &amp; Film<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a><a class="link" href="#art" data-go="art">Sketchbook<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a></div></dd>
+          <dt>Photography &amp; Art</dt>
+          <dd>Photography, filmmaking, editing and portrait drawing.</dd>
+          <dd class="ui-about__more">I lead my college’s media team.</dd>
         </div>
+        <div class="ui-about__links ui-about__more"><a class="link" href="#work" data-cases>Projects<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a><a class="link" href="#photography" data-camera>Photography &amp; Film<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a><a class="link" href="#art" data-go="art">Sketchbook<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a></div>
       </dl>
+      <button type="button" class="link ui-about__toggle" data-about-more aria-expanded="false" aria-controls="about-list"><span>More about me</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
     </aside>
 
     <aside class="ui-caption on-film ui-fade" data-show="work" aria-labelledby="work-title">
       <p class="chapter-no">02 — Projects</p>
-      <h2 class="t-section" id="work-title">Digital products and experiences</h2>
-      <p class="t-body ui-caption__meta"><span data-count="projects">5</span> case studies, on the laptop</p>
+      <h2 class="t-section" id="work-title">Selected work</h2>
+      <p class="t-body ui-caption__meta"><span data-count="projects">5</span> selected projects</p>
       <button type="button" class="btn glass" data-cases>Explore projects<svg class="icon icon--go" aria-hidden="true"><use href="#i-right"/></svg></button>
     </aside>
 
-    <aside class="ui-caption on-film ui-fade" data-show="photography" aria-labelledby="photo-title">
-      <p class="chapter-no">03 — Photography &amp; Film</p>
-      <h2 class="t-section" id="photo-title">Stories through my lens</h2>
-      <p class="t-body ui-caption__meta"><span data-count="photos">12</span> photographs, <span data-count="films">8</span> films</p>
+    <aside class="ui-caption ui-caption--photo on-film ui-fade" data-show="photography" aria-labelledby="photo-title">
+      <h2 class="chapter-no" id="photo-title">03 — Photography &amp; Film</h2>
+      <p class="t-component ui-caption__count"><span><span data-count="photos">12</span> photographs</span> <span aria-hidden="true">·</span> <span><span data-count="films">8</span> films</span></p>
       <button type="button" class="btn glass" data-camera>Open the camera<svg class="icon icon--go" aria-hidden="true"><use href="#i-right"/></svg></button>
     </aside>
 
-    <aside class="ui-caption on-film ui-fade" data-show="art" aria-labelledby="art-title">
-      <p class="chapter-no">04 — Sketchbook</p>
-      <h2 class="t-section" id="art-title">Drawings, 2020–2023</h2>
-      <p class="t-body ui-caption__meta"><span data-count="drawings">31</span> drawings in graphite, charcoal and colour pencil</p>
+    <!-- One label for the whole sketchbook, from the film to its last page. The
+         section name is fixed; only the chapter line and the count change. -->
+    <aside class="ui-chapter on-film ui-fade" data-chapter aria-labelledby="art-title">
+      <h2 class="chapter-no" id="art-title">04 — Sketchbook</h2>
+      <p class="t-component" data-chapter-name aria-live="polite">Cover</p>
+      <p class="t-caption ui-chapter__count" data-chapter-count hidden></p>
+      <button type="button" class="link" data-view-art hidden>View drawings<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
     </aside>
 
     <div class="ui-tour glass on-film ui-fade" data-tour role="status">
@@ -227,8 +235,8 @@
       <div class="end-main">
         <div class="end-talk">
           <p class="chapter-no">05 — Contact</p>
-          <h2 class="t-section" id="contact-title">Let’s create something meaningful.</h2>
-          <p class="t-body end-lead">Open to product design internships, creative collaborations and interesting conversations.</p>
+          <h2 class="t-section" id="contact-title">Let’s talk.</h2>
+          <p class="t-body end-lead">I’m currently looking for product design internships and opportunities to work on digital products.</p>
           <p class="t-component end-addr"><a class="end-mail__addr" href="mailto:sachinballari061@gmail.com">sachinballari061@gmail.com</a></p>
           <div class="end-actions">
             <a class="end-btn end-btn--primary" href="mailto:sachinballari061@gmail.com">Email me<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
@@ -242,9 +250,8 @@
         </div>
 
         <div class="end-doc">
-          <button type="button" class="doc" data-resume aria-label="View résumé">
+          <button type="button" class="doc" data-resume tabindex="-1" aria-hidden="true">
             <img src="resume/resume-page.webp" width="1700" height="2200" loading="lazy" decoding="async" alt="">
-            <span class="doc__open btn btn--s glass on-film" aria-hidden="true">View résumé</span>
           </button>
           <div class="end-doc__info">
             <h3 class="t-component">Résumé</h3>
@@ -260,7 +267,6 @@
       <footer class="end-foot">
         <p class="end-foot__who"><svg class="mono-mark" aria-hidden="true"><use href="#i-sb"/></svg><span>Sachin S Ballari</span></p>
         <p class="t-caption end-foot__meta">© <span data-year>2026</span> · Dharwad, Karnataka</p>
-        <a class="link end-foot__full" href="https://sachin-ballari-portfolio-2026.vercel.app/" target="_blank" rel="noopener">Full portfolio<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
         <button type="button" class="btn glass end-foot__home" data-return>Return to studio<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
       </footer>
     </div>
@@ -282,6 +288,23 @@
       <img class="cv__page" src="resume/resume-page.webp" width="1700" height="2200" loading="lazy" decoding="async"
         alt="Resume of Sachin S Ballari Mulimani: Electronics and Communication student at SDMCET Dharwad; projects in AI surveillance, a smart navigation stick and the TAGX app; media team lead; Best Designer at FIGMAVERSE.">
     </div>
+  </dialog>
+
+  <!-- a drawing from the sketchbook, enlarged; closing it leaves the page where it was -->
+  <dialog class="art-view" id="art-view" aria-labelledby="art-view-title">
+    <div class="cv__bar glass">
+      <div class="cv__head">
+        <p class="cv__title" id="art-view-title">Sketchbook</p>
+        <p class="cv__meta" data-art-count aria-live="polite"></p>
+      </div>
+      <div class="cv__actions">
+        <button type="button" class="btn btn--plain btn--icon" data-art-prev aria-label="Previous drawing"><svg class="icon icon--back" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button type="button" class="btn btn--plain btn--icon" data-art-next aria-label="Next drawing"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button type="button" class="btn btn--plain btn--icon" data-art-zoom aria-pressed="false" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-zoom"/></svg></button>
+        <button type="button" class="btn btn--plain btn--icon" data-art-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="art-view__stage" data-art-stage tabindex="0" autofocus><img alt="" draggable="false" decoding="async"></div>
   </dialog>
 
   <script>
