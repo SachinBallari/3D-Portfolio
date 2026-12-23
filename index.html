@@ -63,6 +63,9 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M3 12h1.500M19.500 12H21M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/></symbol>
     <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.500h7l4 4v13H7zM14 3.500v4h4M10 12.500h5M10 16h5"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8 11v5.500M8 7.800v.1M12 16.500V11M12 13.500c0-3.300 4.500-3.300 4.500 0v3"/></symbol>
+    <symbol id="i-behance" viewBox="0 0 24 24"><path d="M3 6.500h5a2.700 2.700 0 0 1 0 5.500H3zM3 12h5.500a2.900 2.900 0 0 1 0 5.800H3zM14 14.200h7a3.500 3.500 0 1 0-1 2.500M15 6.800h5"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.700"/><path d="M16.800 7.200v.1"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
   </svg>
   <div class="site-ui">
@@ -169,6 +172,8 @@
       <button type="button" class="btn btn--plain" data-leave-dir="1">Continue<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
     </div>
 
+    <div class="ui-curtain" data-curtain aria-hidden="true"></div>
+
     <div class="ui-toast glass" data-toast role="status" aria-live="polite"></div>
 
     <div class="ui-guide glass on-film ui-fade" data-guide aria-hidden="true">
@@ -215,56 +220,49 @@
 
   <!-- Closing footer -->
   <section class="site-end" id="contact" aria-labelledby="contact-title">
-    <footer class="site-end__foot">
-      <div class="end-panel">
-        <div class="end-hero">
+    <!-- the studio again, out of focus: one blurred frame of the opening shot (images/closing-room.webp) -->
+    <div class="end-room" aria-hidden="true"></div>
+    <div class="end-scene">
+      <div class="end-main">
+        <div class="end-talk">
           <p class="chapter-no">05 — Contact</p>
           <h2 class="t-section" id="contact-title">Let’s create something meaningful.</h2>
-          <p class="t-body end-hero__lead">Open to product design internships, creative collaborations and interesting conversations.</p>
-          <div class="end-hero__actions">
+          <p class="t-body end-lead">Open to product design internships, creative collaborations and interesting conversations.</p>
+          <p class="t-component end-addr"><a class="end-mail__addr" href="mailto:sachinballari061@gmail.com">sachinballari061@gmail.com</a></p>
+          <div class="end-actions">
             <a class="end-btn end-btn--primary" href="mailto:sachinballari061@gmail.com">Email me<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-            <button type="button" class="btn btn--fill btn--l" data-resume>View résumé<svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg></button>
+            <button type="button" class="end-mail__copy" data-copy-email="sachinballari061@gmail.com">Copy</button>
           </div>
+          <ul class="end-social" aria-label="Profiles">
+            <li><a class="btn btn--plain" href="https://www.linkedin.com/in/sachin-s-b-0715a6252/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a></li>
+            <li><a class="btn btn--plain" href="https://www.behance.net/sachinballari" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-behance"/></svg>Behance</a></li>
+            <li><a class="btn btn--plain" href="https://www.instagram.com/sachframes/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg>Instagram</a></li>
+          </ul>
         </div>
 
-        <div class="end-card">
-          <p class="t-component end-brand"><svg class="mono-mark" aria-hidden="true"><use href="#i-sb"/></svg>Sachin S Ballari</p>
-          <div class="end-card__grid">
-            <div class="end-card__reach">
-              <div class="end-mail">
-                <a class="end-mail__addr" href="mailto:sachinballari061@gmail.com">sachinballari061@gmail.com</a>
-                <button type="button" class="end-mail__copy" data-copy-email="sachinballari061@gmail.com">Copy</button>
-              </div>
-              <p class="t-caption end-card__note">Dharwad, Karnataka · IST (UTC+5:30)</p>
-              <ul class="site-end__social" aria-label="Social links">
-                <li><a href="https://www.linkedin.com/in/sachin-s-b-0715a6252/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9h3v10H5zM6.5 4a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zM10 9h2.9v1.4c.4-.8 1.4-1.6 3-1.6 3.1 0 3.6 2 3.6 4.6V19h-3v-5c0-1.2 0-2.7-1.7-2.7S13 12.6 13 13.9V19h-3z"/></svg></a></li>
-                <li><a href="https://www.instagram.com/sachframes/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".8" fill="currentColor"/></svg></a></li>
-                <li><a href="https://www.behance.net/sachinballari" target="_blank" rel="noopener noreferrer" aria-label="Behance">Bē</a></li>
-                <li><a href="mailto:sachinballari061@gmail.com" aria-label="Copy email address" data-copy-email="sachinballari061@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 7l8 6 8-6"/></svg></a></li>
-              </ul>
+        <div class="end-doc">
+          <button type="button" class="doc" data-resume aria-label="View résumé">
+            <img src="resume/resume-page.webp" width="1700" height="2200" loading="lazy" decoding="async" alt="">
+            <span class="doc__open btn btn--s glass on-film" aria-hidden="true">View résumé</span>
+          </button>
+          <div class="end-doc__info">
+            <h3 class="t-component">Résumé</h3>
+            <p class="t-caption">PDF, 1 page</p>
+            <div class="end-doc__actions">
+              <button type="button" class="btn glass" data-resume>View résumé</button>
+              <a class="btn glass" href="resume/Sachin-S-Ballari-Resume.pdf" download="Sachin-S-Ballari-Resume.pdf">Download résumé<svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
             </div>
-            <nav aria-label="Sections">
-              <h3>Sections</h3>
-              <ul class="end-menu">
-                <li><a href="#top" data-go="top">Home</a></li>
-                <li><a href="#about" data-go="about">About Me</a></li>
-                <li><a href="#work" data-go="work">Projects</a></li>
-                <li><a href="#photography" data-go="photography">Photography &amp; Film</a></li>
-                <li><a href="#art" data-go="art">Sketchbook</a></li>
-              </ul>
-            </nav>
-            <nav aria-label="More">
-              <h3>More</h3>
-              <ul class="end-menu">
-                <li><a href="https://sachin-ballari-portfolio-2026.vercel.app/" target="_blank" rel="noopener noreferrer">Full portfolio<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></li>
-                <li><a href="resume/Sachin-S-Ballari-Resume.pdf" download="Sachin-S-Ballari-Resume.pdf">Download résumé<svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a></li>
-              </ul>
-            </nav>
           </div>
-          <p class="t-caption end-bar">© 2026 Sachin S Ballari</p>
         </div>
       </div>
-    </footer>
+
+      <footer class="end-foot">
+        <p class="end-foot__who"><svg class="mono-mark" aria-hidden="true"><use href="#i-sb"/></svg><span>Sachin S Ballari</span></p>
+        <p class="t-caption end-foot__meta">© <span data-year>2026</span> · Dharwad, Karnataka</p>
+        <a class="link end-foot__full" href="https://sachin-ballari-portfolio-2026.vercel.app/" target="_blank" rel="noopener">Full portfolio<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+        <button type="button" class="btn glass end-foot__home" data-return>Return to studio<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+      </footer>
+    </div>
   </section>
 
   <dialog class="cv" id="cv" aria-labelledby="cv-title">

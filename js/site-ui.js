@@ -64,6 +64,8 @@
     if (!a || !st) return null;
     return { top: docTop(a), hand: st.handPx, len: st.albumPx };
   }
+  // the contact scene begins with a fade over the book; its words start here
+  function contactY() { var c = document.querySelector('.end-scene'); return c ? docTop(c) : 0; }
   function targetY(name) {
     var p, al;
     switch (name) {
@@ -72,7 +74,7 @@
       case 'work': p = pauseOf('2'); return p ? FS.pauseScrollY('2') - p.enterPx - 2 : 0;
       case 'photography': p = pauseOf('3'); return p ? FS.pauseScrollY('3') - p.enterPx - 2 : 0;
       case 'art': al = albumSpan(); return al ? al.top + al.hand + 4 : 0;
-      case 'contact': var c = document.getElementById('contact'); return c ? docTop(c) : 0;
+      case 'contact': return contactY();
     }
     return 0;
   }
@@ -180,6 +182,17 @@
     }, true);
   }
 
+  // back to the first shot: the soft room fades in, the page jumps behind it, the room comes into focus
+  function returnHome() {
+    var c = document.querySelector('[data-curtain]');
+    if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) { jumpTo('top'); return; }
+    c.classList.add('is-on');
+    setTimeout(function () {
+      jumpTo('top');
+      setTimeout(function () { c.classList.remove('is-on'); var b = document.querySelector('.site-nav__brand'); if (b) b.focus({ preventScroll: true }); }, 160);
+    }, 440);
+  }
+
   // the dock on the laptop's screen asks for these
   function wireDock() {
     window.addEventListener('message', function (ev) {
@@ -217,7 +230,7 @@
   }
   function albumOn() { return (root.getAttribute('data-album-state') || 'ANIMATION') !== 'ANIMATION'; }
   function currentSection(st) {
-    var c = document.getElementById('contact');
+    var c = document.querySelector('.end-scene');
     if (c && c.getBoundingClientRect().top < window.innerHeight * 0.5) return 'contact';
     if (albumOn()) return 'art';
     if (!st) return null;
@@ -383,7 +396,7 @@
   var tour = null;
   function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function tourStops() {
-    var vh = window.innerHeight, stops = [], al = albumSpan(), c = document.getElementById('contact');
+    var vh = window.innerHeight, stops = [], al = albumSpan(), c = document.querySelector('.end-scene');
     stops.push({ y: frameY('1', 190), hold: 1000 });
     if (FS.pauseScrollY('2') != null) stops.push({ y: FS.pauseScrollY('2'), hold: 1000 });
     if (FS.pauseScrollY('3') != null) stops.push({ y: FS.pauseScrollY('3'), hold: 1000 });
@@ -547,13 +560,13 @@
   }
   function wireCopyEmail() {
     document.querySelectorAll('[data-copy-email]').forEach(function (a) {
+      a.classList.add('glass'); a.textContent = 'Copy email'; a.setAttribute('aria-live', 'polite');
       a.addEventListener('click', function (e) {
         e.preventDefault();
         var mail = a.getAttribute('data-copy-email');
         copyText(mail).then(function () {
-          toast('Email copied');
           if (a.tagName === 'BUTTON' && !a.classList.contains('is-done')) {
-            var was = a.textContent; a.textContent = 'Copied'; a.classList.add('is-done');
+            var was = a.textContent; a.textContent = 'Copied ✓'; a.classList.add('is-done');
             setTimeout(function () { a.textContent = was; a.classList.remove('is-done'); }, 2000);
           }
         },
@@ -620,6 +633,8 @@
       b.addEventListener('click', function (e) { e.preventDefault(); openCamera(); });
     });
     wireResume();
+    var home = document.querySelector('[data-return]'); if (home) home.addEventListener('click', returnHome);
+    var yr = document.querySelector('[data-year]'); if (yr) yr.textContent = new Date().getFullYear();
     wireDock();
     wireMenu();
     wireLeave();
