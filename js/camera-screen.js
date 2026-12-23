@@ -240,7 +240,7 @@
       //    widens / narrows to the viewport; the HTML's sizes follow its
       //    height, so nothing changes size or stretches.
       if (a2 > 0) {
-        w = lerp(lw, vw, e2); h = vh;
+        w = lerp(lw, vw, e2); h = lerp(lh, vh, e2);
         var x = (vw - w) / 2, y = (vh - h) / 2;
         P = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
       }
@@ -429,7 +429,12 @@
 
   function sizeLayers() {
     vw = stage.clientWidth; vh = stage.clientHeight;
-    lh = Math.round(vh * OPTIONS.frameScale); lw = lh * TRACK.aspect;
+    // Portrait screens: the camera's display is wider than the viewport, so the
+    // view goes all the way in and the display takes the viewport's own shape.
+    var tall = vw / vh < 0.9;
+    OPTIONS.takeover = tall ? 0.24 : 0;
+    var scale = tall ? 1 : Math.min(OPTIONS.frameScale, vw * 0.94 / TRACK.aspect / vh);
+    lh = Math.round(vh * scale); lw = lh * TRACK.aspect;
     lastCss = {};
     computePause();
     if (locked) { var y = FS.pauseScrollY(KEY); if (y != null) window.scrollTo(0, Math.round(y)); }
@@ -471,6 +476,7 @@
     isLocked: function () { return locked; },
     screenQuad: function () { return lastQuad; },
     exit: unlock,
+    leave: leave,             // ease back to the camera's menu first, then pull out
     enter: function () { if (!locked) lock(); }   // go straight to the camera's screen
   };
 })();

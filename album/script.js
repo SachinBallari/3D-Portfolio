@@ -156,7 +156,10 @@
       <use href="#orn" transform="translate(${RL + 8} ${CH - RB - 8}) scale(1 -1)"/>
       <use href="#orn" transform="translate(${CW - RR - 8} ${CH - RB - 8}) scale(-1 -1)"/>
     </svg>
-    <div class="cover-title" style="left:${RL}px;right:${RR}px">${ALBUM.title}</div>`;
+    <div class="cover-title" style="left:${RL}px;right:${RR}px">
+      <span class="ct-the">The</span><span class="ct-name">${ALBUM.title}</span>
+      <span class="ct-by">${ALBUM.byline}</span><span class="ct-years">${ALBUM.years}</span>
+    </div>`;
 
   function buildCover() {
     const mover = el("mover cover");
@@ -424,7 +427,7 @@
   sizeDust();
 
   /* ---------- scroll driver (continuous progress, smoothed) -------------- */
-  let target = 0, current = 0, prevT = performance.now();
+  let target = 0, current = 0, prevT = performance.now(), awake = true, loop = 0;
   const readScroll = () => {
     const max = document.documentElement.scrollHeight - innerHeight;
     target = max > 0 ? clamp(scrollY / max) : 0;
@@ -445,7 +448,7 @@
       applyCamera();
       drawDust(now);
     }
-    requestAnimationFrame(tick);
+    loop = awake ? requestAnimationFrame(tick) : 0;
   }
 
   navItems.forEach((a) => a.addEventListener("click", (e) => {
@@ -473,8 +476,12 @@
   readScroll();
   current = target;
   render(current);
-  requestAnimationFrame(tick);
+  loop = requestAnimationFrame(tick);
 
   // debug/testing hook: window.__album.set(0.5)
-  window.__album = { set: (p) => { target = current = p; lastP = -1; render(p); } };
+  window.__album = {
+    set: (p) => { target = current = p; lastP = -1; render(p); },
+    // the page around it stops the drawing loop while the book is out of sight
+    run: (on) => { awake = on; if (on && !loop) { prevT = performance.now(); loop = requestAnimationFrame(tick); } },
+  };
 })();

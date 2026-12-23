@@ -24,8 +24,10 @@
    ========================================================================= */
 
 const ALBUM = {
-  title: "Album",
-  author: "Sachin S. Ballari",
+  title: "Sketchbook",
+  byline: "Selected drawings by<br>Sachin S Ballari",
+  years: "2020–2023",
+  author: "Sachin S Ballari",
 };
 
 const artworks = [
@@ -78,19 +80,19 @@ const artworks = [
 
 /* Printed / handwritten text. html is inserted as-is. */
 const texts = [
-  { spread: 1, side: "left",  x: 10, y: 9,  w: 60, cls: "t-kicker", html: "Drawings · 2020 — 2023" },
+  { spread: 1, side: "left",  x: 10, y: 9,  w: 60, cls: "t-kicker", html: "Drawings, 2020–2023" },
   { spread: 1, side: "left",  x: 10, y: 13, w: 60, cls: "t-title",  html: "Selected<br><em>Works</em>" },
   { spread: 1, side: "left",  x: 10, y: 33, w: 34, cls: "t-body",   html: "Graphite, charcoal and colour pencil on paper." },
-  { spread: 1, side: "left",  x: 10, y: 41, w: 34, cls: "t-sign",   html: "Sachin S. Ballari" },
+  { spread: 1, side: "left",  x: 10, y: 41, w: 34, cls: "t-sign",   html: "Sachin S Ballari" },
   { spread: 1, side: "right", x: 67, y: 27, w: 28, cls: "t-hand",   html: "after Dalí,<br>Dec 2020", rotation: -4 },
 
-  { spread: 2, side: "left",  x: 12, y: 73, w: 46, cls: "t-hand",   html: "Mother Teresa — and two close studies", rotation: -2 },
+  { spread: 2, side: "left",  x: 12, y: 73, w: 46, cls: "t-hand",   html: "Mother Teresa, and two close studies", rotation: -2 },
   { spread: 3, side: "left",  x: 56, y: 70, w: 36, cls: "t-hand",   html: "portraits, 2020", rotation: 3 },
   { spread: 4, side: "right", x: 50, y: 44, w: 40, cls: "t-hand",   html: "colour + caricature", rotation: -2.5 },
   { spread: 5, side: "left",  x: 62, y: 66, w: 32, cls: "t-hand",   html: "in colour", rotation: 4 },
   { spread: 5, side: "right", x: 13, y: 34, w: 40, cls: "t-hand",   html: "on the desk, 2023", rotation: -2 },
 
-  { spread: 5, side: "right", x: 10, y: 72, w: 46, cls: "t-colophon", html: "<span class='fin'>Fin.</span>Every drawing in this album was made by hand, from life and from photographs, between 2020 and 2023.<br><br><span class='sc'>Sachin S. Ballari</span>" },
+  { spread: 5, side: "right", x: 10, y: 72, w: 46, cls: "t-colophon", html: "<span class='fin'>Fin.</span>Every drawing in this book was made by hand, from life and from photographs, between 2020 and 2023.<br><br><span class='sc'>Sachin S Ballari</span>" },
 
   /* folios — numeral on the left page, theme on the right */
   { spread: 1, side: "right", cls: "t-folio right", html: "I · Faces" },

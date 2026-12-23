@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="finder">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sachin — Projects</title>
+<title>Projects, Sachin S Ballari</title>
 <meta name="description" content="Explore Sachin's UI/UX case studies through a macOS-style Finder window.">
+<link rel="stylesheet" href="../css/tokens.css">
 <style>
 /* ============================================================
    TOKENS
    ============================================================ */
 :root{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --win-radius:12px;
+  --win-radius:16px;
   --sidebar:rgba(234,232,240,.78);
   --sidebar-ink:#3b3b40;
   --sidebar-muted:#9a99a2;
   --pane:#ffffff;
   --ink:#1d1d1f;
-  --muted:#86868b;
+  --muted:#6e6e73;
   --hair:#e6e6e9;
   --hover:rgba(0,0,0,.055);
   --select:#0a63d8;
@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
    FINDER WINDOW
    ============================================================ */
 .stage{position:absolute;inset:28px 0 92px;display:grid;place-items:center;padding:16px;pointer-events:none}
-.finder{pointer-events:auto;width:min(900px,100%);height:min(570px,100%);display:grid;grid-template-columns:192px 1fr;border-radius:var(--win-radius);overflow:hidden;
+.finder{pointer-events:auto;width:min(1080px,100%);height:min(640px,100%);display:grid;grid-template-columns:200px 1fr;border-radius:var(--win-radius);overflow:hidden;
   background:var(--pane);
   box-shadow:0 0 0 .5px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.18) inset,0 30px 80px rgba(10,6,30,.42),0 10px 24px rgba(10,6,30,.22);
   transform-origin:50% 60%;will-change:transform,opacity}
@@ -67,13 +67,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
 .lights{display:flex;gap:8px;padding:2px 8px 0;height:20px;align-items:center}
 .light{width:12px;height:12px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none}
 .light.red{background:var(--red);box-shadow:inset 0 0 0 .5px var(--red-edge);cursor:default}
+.light.off{background:#d6d5dc;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.light::before{content:"";position:absolute;inset:-6px -4px}
 .light.yellow{background:var(--yellow);box-shadow:inset 0 0 0 .5px var(--yellow-edge)}
 .light.green{background:var(--green);box-shadow:inset 0 0 0 .5px var(--green-edge)}
-.light.red svg{opacity:0;transition:opacity .15s}
-.lights:hover .light.red svg,.light.red:focus-visible svg{opacity:1}
+.light svg{opacity:0;transition:opacity .15s}
+.lights:hover .light svg,.light:focus-visible svg{opacity:1}
 .light.red:active{filter:brightness(.82)}
 .side-group{display:flex;flex-direction:column;gap:1px}
-.side-label{font-size:11px;font-weight:700;color:var(--sidebar-muted);padding:0 10px 5px}
+.side-label{font-size:12px;font-weight:600;color:#77767f;padding:0 10px 5px}
 .side-item{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;border-radius:6px;font-size:13px;color:var(--sidebar-ink);text-align:left;width:100%;cursor:default;transition:background-color .15s}
 .side-item svg{flex:none;color:var(--tint)}
 button.side-item:hover{background:rgba(0,0,0,.05)}
@@ -90,28 +92,42 @@ button.side-item:hover{background:rgba(0,0,0,.05)}
 .nav-btn:disabled{opacity:.28}
 .title{font-size:15px;font-weight:700;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
 .spacer{flex:1}
-.tool-deco{display:flex;align-items:center;gap:14px;color:#8a8a90;margin-right:10px}
-.tool-deco .seg{display:flex;border-radius:6px;overflow:hidden}
-.tool-deco .seg span{width:28px;height:24px;display:grid;place-items:center}
-.tool-deco .seg span.on{background:rgba(0,0,0,.07);color:#3a3a3f;border-radius:6px}
-.search{width:168px;height:28px;border-radius:7px;background:#f1f1f3;display:flex;align-items:center;gap:6px;padding:0 9px;color:#a1a1a6;font-size:13px}
+.view-seg{display:flex;padding:2px;border-radius:15px;background:rgba(0,0,0,.055);margin-right:6px;color:#56565b}
+.view-seg button{width:32px;height:26px;display:grid;place-items:center;border-radius:13px;cursor:default;transition:background-color .15s,box-shadow .15s}
+.view-seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.12)}
+.search{width:180px;height:30px;border-radius:15px;background:#f1f1f3;display:flex;align-items:center;gap:6px;padding:0 11px;color:#77767f;font-size:13px}
+.search svg{flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:0;background:none;font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text}
+.search input::placeholder{color:#77767f}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.search:focus-within{box-shadow:0 0 0 3px rgba(10,99,216,.35)}
 
-.content{position:relative;overflow:auto;padding:22px 26px 26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px 8px;align-content:start}
-.item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 8px;border-radius:10px;cursor:default;text-align:center;outline:none}
-.item .ico{width:96px;height:80px;display:grid;place-items:center;border-radius:10px;transition:background-color .18s,transform .25s var(--ease-out)}
-.item .ico svg{width:78px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.10));transition:transform .3s var(--ease-out)}
-.item .ico svg.file{width:58px}
-.item:hover .ico{background:var(--hover)}
-.item:hover .ico svg{transform:translateY(-2px)}
-.item:active .ico svg{transform:scale(.96)}
-.item .name{font-size:12.5px;line-height:1.25;padding:1px 6px;border-radius:4px;max-width:112px;word-break:break-word;transition:background-color .12s,color .12s}
-.item .sub{font-size:11px;color:var(--muted);margin-top:-3px}
-.item.selected .ico,.item:focus-visible .ico{background:rgba(0,0,0,.09)}
-.item.selected .name,.item:focus-visible .name{background:var(--select);color:#fff}
-.item.selected .sub{color:#4b84d6}
+.content{position:relative;overflow:auto;padding:20px;overscroll-behavior:contain}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start}
+/* a project file: its own cover picture, name and one line about it */
+.item{display:flex;flex-direction:column;gap:2px;padding:8px 8px 10px;border-radius:14px;cursor:default;text-align:left;outline:none;transition:background-color .15s}
+.item .ico{position:relative;display:grid;place-items:center;aspect-ratio:16/10;margin-bottom:8px;border-radius:9px;overflow:hidden;background:#ececf0}
+.item .ico::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);pointer-events:none}
+.item .ico img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s var(--ease-out)}
+.item .ico svg{width:96px;height:auto}
+.item.is-folder .ico{background:none}.item.is-folder .ico::after{display:none}
+.item.is-folder{text-align:center}
+.item .name{font-size:14px;font-weight:600;line-height:1.35;letter-spacing:-.005em}
+.item .sub{font-size:13px;line-height:1.35;color:var(--muted)}
+.item:hover{background:var(--hover)}
+.item:hover .ico img{transform:scale(1.025)}
+.item.selected,.item:focus-visible{background:var(--select);color:#fff}
+.item.selected .sub,.item:focus-visible .sub{color:rgba(255,255,255,.86)}
+.no-hit{grid-column:1/-1;padding:64px 0;text-align:center;font-size:14px;color:var(--muted)}
+/* list view */
+.grid.is-list{grid-template-columns:1fr;gap:2px}
+.grid.is-list .item{display:grid;grid-template-columns:72px minmax(120px,1fr) 1.4fr;align-items:center;gap:0 14px;padding:6px 10px;border-radius:9px}
+.grid.is-list .item .ico{margin:0;border-radius:5px}
+.grid.is-list .item .ico svg{width:40px}
+.grid.is-list .item:hover .ico img{transform:none}
+.finder.is-max{width:100%;height:100%}
 
-.pathbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-top:1px solid #ededf0;font-size:11.5px;color:#6e6e73;white-space:nowrap}
+.pathbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-top:1px solid #ededf0;font-size:12px;color:#6e6e73;white-space:nowrap}
 .crumbs{display:flex;align-items:center;gap:4px;overflow:hidden}
 .crumb{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:4px;cursor:default}
 button.crumb:hover{background:var(--hover)}
@@ -123,16 +139,16 @@ button.crumb:hover{background:var(--hover)}
    ============================================================ */
 .finder{transition:width .38s var(--ease-out),height .38s var(--ease-out)}
 .finder.is-media{width:min(1120px,100%);height:min(720px,100%)}
-.finder.is-media .tool-deco{display:none}
-.m-seg{display:none;align-items:center;height:28px;padding:2px;border-radius:8px;background:rgba(0,0,0,.06);margin-right:10px}
+.finder.is-media .view-seg,.finder.is-media .search{display:none}
+.m-seg{display:none;align-items:center;height:30px;padding:2px;border-radius:15px;background:rgba(0,0,0,.06);margin-right:10px}
 .finder.is-media .m-seg{display:flex}
-.m-seg button{height:24px;padding:0 12px;border-radius:6px;font-size:12.5px;font-weight:500;color:#3a3a3f;cursor:default;transition:background-color .15s,box-shadow .15s}
+.m-seg button{height:26px;padding:0 13px;border-radius:13px;font-size:13px;font-weight:500;color:#3a3a3f;cursor:default;transition:background-color .15s,box-shadow .15s}
 .m-seg button[aria-pressed="true"]{background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.12);font-weight:600}
 .m-seg button:focus-visible{outline:2px solid var(--select);outline-offset:1px}
 .content.is-media{padding:18px 18px 24px}
 .m-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 4px 14px}
 .m-head h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
-.m-head p{margin:0;font-size:12.5px;color:var(--muted)}
+.m-head p{margin:0;font-size:13px;color:var(--muted)}
 .grid.is-media{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:3px}
 .m-tile{position:relative;display:block;aspect-ratio:1;overflow:hidden;padding:0;border:0;background:#ececf0;cursor:default;outline:none}
 .m-tile img,.m-tile video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
@@ -140,7 +156,7 @@ button.crumb:hover{background:var(--hover)}
 .m-tile::after{content:"";position:absolute;inset:0;pointer-events:none;transition:box-shadow .12s}
 .m-tile:hover::after{background:rgba(0,0,0,.06)}
 .m-tile.selected::after,.m-tile:focus-visible::after{box-shadow:inset 0 0 0 3px var(--select)}
-.m-dur{position:absolute;right:7px;bottom:6px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
+.m-dur{position:absolute;right:8px;bottom:7px;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
 .m-dur svg{width:9px;height:9px}
 .grid.is-media.is-art .m-tile{background:#f3efe6}
 /* the viewer: fills the window, like opening a photo in Photos */
@@ -150,7 +166,7 @@ button.crumb:hover{background:var(--hover)}
 .mv-back{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:6px;font-size:13px;color:#e8e8ec;cursor:default}
 .mv-back:hover{background:rgba(255,255,255,.1)}
 .mv-title{flex:1;text-align:center;font-size:13px;font-weight:600}
-.mv-title span{display:block;font-size:11px;font-weight:400;color:#9a9aa2;margin-top:1px}
+.mv-title span{display:block;font-size:12px;font-weight:400;color:#9a9aa2;margin-top:1px}
 .mv-close{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:#cfcfd4;cursor:default}
 .mv-close:hover{background:rgba(255,255,255,.1)}
 .mv-stage{position:relative;min-height:0;overflow:hidden}
@@ -172,7 +188,7 @@ button.crumb:hover{background:var(--hover)}
 .dock-item{--s:1;position:relative;width:calc(52px * var(--s));height:calc(52px * var(--s));flex:none;transition:width .16s var(--ease-out),height .16s var(--ease-out)}
 .dock.tracking .dock-item{transition:width .06s linear,height .06s linear}
 .dock-item svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22));pointer-events:none}
-.dock-item .tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,4px);padding:4px 10px;border-radius:6px;background:rgba(40,40,46,.86);color:#fff;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.dock-item .tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,4px);padding:5px 12px;border-radius:12px;background:rgba(40,40,46,.86);color:#fff;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .dock-item .tip:after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-top-color:rgba(40,40,46,.86)}
 .dock-item:hover .tip{opacity:1;transform:translate(-50%,0)}
 .dock-item .dot{position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:rgba(255,255,255,.9);opacity:0;transition:opacity .3s}
@@ -190,12 +206,12 @@ button.crumb:hover{background:var(--hover)}
 .viewer{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:44px 1fr;background:#f6f6f8;will-change:clip-path}
 .v-bar{position:relative;display:flex;align-items:center;gap:14px;padding:0 14px;background:rgba(246,246,248,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid #dcdce0}
 .v-bar .lights{padding:0 4px 0 2px}
-.v-back{display:flex;align-items:center;gap:4px;height:28px;padding:0 12px 0 8px;border-radius:7px;font-size:13px;font-weight:600;color:#3a3a3f;background:rgba(0,0,0,.05);cursor:default;transition:background-color .15s,transform .15s}
+.v-back{display:flex;align-items:center;gap:6px;height:30px;padding:0 14px 0 11px;border-radius:15px;font-size:13px;font-weight:600;color:#3a3a3f;background:rgba(0,0,0,.05);cursor:default;transition:background-color .15s,transform .15s}
 .v-back:hover{background:rgba(0,0,0,.09)}
 .v-back:active{transform:scale(.97)}
 .v-title{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#3a3a3f;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.v-hint{margin-left:auto;font-size:11.5px;color:#9a9aa0;display:flex;align-items:center;gap:6px}
-.v-hint kbd{font-family:var(--font);font-size:10.5px;padding:1px 6px;border-radius:4px;border:1px solid #d2d2d7;background:#fff;color:#6e6e73}
+.v-hint{margin-left:auto;font-size:12px;color:#6e6e73;display:flex;align-items:center;gap:6px}
+.v-hint kbd{font-family:var(--font);font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid #d2d2d7;background:#fff;color:#6e6e73}
 .v-body{position:relative;overflow:hidden;background:#fff}
 .v-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .35s ease}
 .v-body iframe.ready{opacity:1}
@@ -213,19 +229,43 @@ button.crumb:hover{background:var(--hover)}
    RESPONSIVE
    ============================================================ */
 @media (max-width:760px){
-  .finder{grid-template-columns:1fr}
+  .finder,.finder.is-media{grid-template-columns:1fr;width:100%;height:100%}
   .sidebar{display:none}
-  .toolbar .lights{display:flex}
-  .tool-deco,.search{display:none}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
-  .item .ico{width:84px;height:72px}
-  .item .ico svg{width:66px}.item .ico svg.file{width:44px}
+  .toolbar{gap:4px}
+  .toolbar .lights{display:flex;padding:0 6px 0 2px}
+  .toolbar .light.yellow,.toolbar .light.green{display:none}
+  .view-seg,.search{display:none}
+  .content{padding:12px}
+  .grid{grid-template-columns:1fr 1fr;gap:6px}
+  .grid.is-media{grid-template-columns:repeat(3,1fr);gap:2px}
+  .content.is-media{padding:12px 12px 20px}
+  .item{padding:6px 6px 8px}
+  .item .sub{font-size:12px}
+  .item .ico svg{width:76px}
+  .m-seg{margin-right:0}
+  .m-seg button{padding:0 9px;font-size:12px}
+  .finder.is-media .title,.finder.is-media #btnFwd{display:none}
   .menubar .hide-sm{display:none}
-  .dock-item{width:calc(40px * var(--s));height:calc(40px * var(--s))}
-  .dock{height:56px;gap:4px;padding-bottom:7px;border-radius:16px}
-  .dock .hide-sm{display:none}
-  .stage{bottom:76px}
+  .dock-item{width:calc(42px * var(--s));height:calc(42px * var(--s))}
+  .dock{height:58px;gap:5px;padding-bottom:7px;border-radius:18px}
+  .dock-item .tip{display:none}
+  .stage{inset:28px 0 142px;padding:10px 10px 0}
   .v-hint{display:none}
+  .v-bar .lights{display:none}
+  .v-bar{padding:0 10px}
+  .v-title{left:auto;right:16px;transform:none;max-width:44vw}
+  .mv-stage img,.mv-stage video{max-width:100%;max-height:calc(100% - 84px)}
+  .mv-stage video{width:100%;height:calc(100% - 84px)}
+  .mv-nav{top:auto;bottom:18px;width:44px;height:44px}
+  .mv-prev{left:calc(50% - 56px)}.mv-next{right:calc(50% - 56px)}
+}
+@media (min-width:761px) and (max-width:1000px){.stage{bottom:142px}}
+@media (max-height:520px){
+  .stage{inset:28px 0 52px;padding:8px 8px 0 76px}
+  .dock-wrap{left:0;right:auto;top:28px;bottom:0;align-items:center;padding-left:8px}
+  .dock{flex-direction:column;align-items:center;height:auto;width:56px;padding:7px;gap:5px;border-radius:18px}
+  .dock-item{width:34px;height:34px}
+  .dock-item .dot,.dock-item .tip,.dock-sep{display:none}
 }
 @media (min-width:761px){.toolbar .lights{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -314,22 +354,22 @@ button.crumb:hover{background:var(--hover)}
 
   <!-- Finder window -->
   <div class="stage">
-    <section class="finder is-closed" id="finder" aria-label="Finder — Projects">
+    <section class="finder is-closed" id="finder" aria-label="Finder, Projects">
       <aside class="sidebar">
         <div class="lights">
           <button class="light red" data-close-finder aria-label="Close window"><svg width="6" height="6" viewBox="0 0 6 6" stroke="#7a1a14" stroke-width="1.2" stroke-linecap="round"><path d="M1 1l4 4M5 1 1 5"/></svg></button>
-          <span class="light yellow" aria-hidden="true"></span>
-          <span class="light green" aria-hidden="true"></span>
+          <button class="light yellow" data-close-finder aria-label="Minimise window"><svg width="6" height="6" viewBox="0 0 6 6" stroke="#8a5a00" stroke-width="1.2" stroke-linecap="round"><path d="M.8 3h4.4"/></svg></button>
+          <button class="light green" data-max-finder aria-label="Full-size window"><svg width="6" height="6" viewBox="0 0 6 6" fill="#0b5d17"><path d="M1 1h3L1 4zM5 5H2l3-3z"/></svg></button>
         </div>
         <nav class="side-group" aria-label="Favourites">
           <div class="side-label">Favourites</div>
           <button class="side-item" data-go="root">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>
-            Projects
+            Portfolio
           </button>
           <button class="side-item" data-go="uiux">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z"/></svg>
-            UI/UX
+            Projects
           </button>
           <button class="side-item" data-go="cs2">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z"/></svg>
@@ -349,29 +389,26 @@ button.crumb:hover{background:var(--hover)}
         <div class="toolbar">
           <div class="lights">
             <button class="light red" data-close-finder aria-label="Close window"><svg width="6" height="6" viewBox="0 0 6 6" stroke="#7a1a14" stroke-width="1.2" stroke-linecap="round"><path d="M1 1l4 4M5 1 1 5"/></svg></button>
-            <span class="light yellow" aria-hidden="true"></span>
-            <span class="light green" aria-hidden="true"></span>
+            <button class="light yellow" data-close-finder aria-label="Minimise window"><svg width="6" height="6" viewBox="0 0 6 6" stroke="#8a5a00" stroke-width="1.2" stroke-linecap="round"><path d="M.8 3h4.4"/></svg></button>
+            <button class="light green" data-max-finder aria-label="Full-size window"><svg width="6" height="6" viewBox="0 0 6 6" fill="#0b5d17"><path d="M1 1h3L1 4zM5 5H2l3-3z"/></svg></button>
           </div>
           <button class="nav-btn" id="btnBack" aria-label="Back" disabled><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1 1.5 7 7 13"/></svg></button>
           <button class="nav-btn" id="btnFwd" aria-label="Forward" disabled><svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1l5.5 6L2 13"/></svg></button>
           <div class="title" id="title">Projects</div>
           <div class="spacer"></div>
           <div class="m-seg" id="mSeg" role="group" aria-label="Library">
-            <button type="button" data-media="photos" aria-pressed="false">Photos</button>
-            <button type="button" data-media="videos" aria-pressed="false">Videos</button>
-            <button type="button" data-media="drawings" aria-pressed="false">Drawings</button>
+            <button type="button" data-media="photos" aria-pressed="false">Photography</button>
+            <button type="button" data-media="videos" aria-pressed="false">Film</button>
+            <button type="button" data-media="drawings" aria-pressed="false">Sketchbook</button>
           </div>
-          <div class="tool-deco" aria-hidden="true">
-            <div class="seg">
-              <span class="on"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="1" width="5" height="5" rx="1.2"/><rect x="8" y="1" width="5" height="5" rx="1.2"/><rect x="1" y="8" width="5" height="5" rx="1.2"/><rect x="8" y="8" width="5" height="5" rx="1.2"/></svg></span>
-              <span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 3h11M1.5 7h11M1.5 11h11"/></svg></span>
-            </div>
-            <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6H3a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 3 15h8a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 11 6H9.5M7 1v9M4.5 3.5 7 1l2.5 2.5"/></svg>
+          <div class="view-seg" role="group" aria-label="View">
+            <button type="button" data-view="icons" aria-pressed="true" aria-label="Icons"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="5" height="5" rx="1.2"/><rect x="8" y="1" width="5" height="5" rx="1.2"/><rect x="1" y="8" width="5" height="5" rx="1.2"/><rect x="8" y="8" width="5" height="5" rx="1.2"/></svg></button>
+            <button type="button" data-view="list" aria-pressed="false" aria-label="List"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 3h11M1.5 7h11M1.5 11h11"/></svg></button>
           </div>
-          <div class="search" aria-hidden="true">
+          <label class="search">
             <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="6" r="4.5"/><path d="M9.4 9.4 13 13" stroke-linecap="round"/></svg>
-            Search
-          </div>
+            <input type="search" id="find" placeholder="Search" aria-label="Search projects" autocomplete="off" spellcheck="false">
+          </label>
         </div>
 
         <div class="content" id="content"><div class="grid" id="grid" role="list"></div></div>
@@ -395,7 +432,7 @@ button.crumb:hover{background:var(--hover)}
     </section>
   </div>
 
-  <!-- Dock: hover effects only, nothing is clickable -->
+  <!-- Dock: ways to the rest of the portfolio -->
   <div class="dock-wrap">
     <nav class="dock" id="dock" aria-label="Go to"></nav>
   </div>
@@ -406,8 +443,8 @@ button.crumb:hover{background:var(--hover)}
   <div class="v-bar">
     <div class="lights">
       <button class="light red" id="vClose" aria-label="Close project"><svg width="6" height="6" viewBox="0 0 6 6" stroke="#7a1a14" stroke-width="1.2" stroke-linecap="round"><path d="M1 1l4 4M5 1 1 5"/></svg></button>
-      <span class="light yellow" aria-hidden="true"></span>
-      <span class="light green" aria-hidden="true"></span>
+      <span class="light off" aria-hidden="true"></span>
+      <span class="light off" aria-hidden="true"></span>
     </div>
     <button class="v-back" id="vBack"><svg width="8" height="12" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1 1.5 7 7 13"/></svg><span id="vBackLabel">Back</span></button>
     <div class="v-title" id="vTitle"></div>
@@ -416,6 +453,7 @@ button.crumb:hover{background:var(--hover)}
   <div class="v-body" id="vBody"></div>
 </div>
 
+<script src="../js/site-content.js"></script>
 <script>window.CASE_CHUNKS = {
  "cs2-tagx-case-study.html": [
   "cases2/cs2-tagx-case-study.js"
@@ -446,55 +484,30 @@ button.crumb:hover{background:var(--hover)}
  ]
 };</script>
 <script>
-/* =====================================================================
-   CONFIG — edit names and links here.
-   `src` is a path or URL to the project page. Case studies are linked by
-   file name, so keep this page in the same folder as them (Postfolio2.0).
-   Leave it '' to show a
-   "link coming soon" screen until you have the link.
-   ===================================================================== */
+/* Names, files and counts live in js/site-content.js (one list for the page
+   and this screen). Each project opens its own file and shows its own preview,
+   laptop/previews/<project>/preview.webp, and nothing else. */
+const SITE = window.SITE_CONTENT;
+const project = p => ({ name: p.name, sub: p.about, src: p.src, preview: `previews/${p.key}/preview.webp`, kind: 'Case study' });
 const CONFIG = {
-  reopenDelay: 1500,           // ms before the Finder window pops back up after closing
+  reopenDelay: 1500,           // ms before the Finder window comes back after closing
   folders: {
-    uiux: {
-      title: 'UI/UX',
-      glyph: 'pen',
-      items: [
-        { name: 'TAGX',         src: 'TAGX-publishable-case-study.html', mark: 'TX',  colors: ['#7657ff', '#211a50'], kind: 'Case study' },
-        { name: 'POP UPI',      src: 'POP_UPI_Desktop_CaseStudy_Animated.html', mark: 'UPI', colors: ['#7b36ff', '#ff5b18'], kind: 'Case study' },
-        { name: 'RBI Redesign', src: 'RBI_CaseStudy_Animated.html', mark: 'RBI', colors: ['#164f86', '#c8740d'], kind: 'Case study' },
-        { name: '3D Portfolio', src: 'Portfolio_design-system.html', mark: '3D',  colors: ['#f4c48c', '#b0623a'], kind: 'Case study' },
-        { name: 'Neeru',        src: 'Neeru-case-study.html', mark: 'NR', colors: ['#e3a530', '#0b3442'], kind: 'Case study' }
-      ]
-    },
-    cs2: {
-      title: 'Case Study 2',
-      glyph: 'pen',
-      items: [
-        { name: 'TAGX',           src: 'cs2-tagx-case-study.html',   mark: 'TX',  colors: ['#7657ff', '#1b1b22'], kind: 'Case study' },
-        { name: 'POP Desktop',    src: 'cs2-pop-desktop.html',       mark: 'POP', colors: ['#7b36ff', '#ff5b18'], kind: 'Case study' },
-        { name: 'RBI Redesign',   src: 'cs2-rbi-redesign.html',      mark: 'RBI', colors: ['#0b2b4a', '#c8740d'], kind: 'Case study' },
-        { name: 'Teams Redesign', src: 'cs2-teams-redesign.html',    mark: 'MT',  colors: ['#5b5fc7', '#2b2c6e'], kind: 'Case study' }
-      ]
-    }
+    uiux: { title: 'Projects',     glyph: 'pen', items: SITE.projects.map(project) },
+    cs2:  { title: 'Case Study 2', glyph: 'pen', items: SITE.caseStudy2.map(project) }
   }
 };
 
-
-/* Photos, Videos and Drawings: opened from the dock, not listed in Projects.
-   Each folder reads ONLY from its own source folder, named file by file:
-     photos   → ../camera/photos/      (the camera's Photography gallery)
-     videos   → ../camera/video/       (the camera's Videography gallery)
-     drawings → ../album/assets/artwork/ (the art album, in album order)  */
+/* Photography, Film and Sketchbook: opened from the dock, not listed in Projects.
+   Each reads ONLY from its own source folder, named file by file:
+     photos   → ../camera/photos/         (the camera's Photography gallery)
+     videos   → ../camera/video/          (the camera's Videography gallery)
+     drawings → ../album/assets/artwork/  (the sketchbook, in page order)  */
 const MEDIA = {
-  photos:   { title: 'Photos',   label: 'Photography', noun: ['photo', 'photos'],     base: '../camera/photos/', type: 'image',
-              files: ["548135477_17907573510231868_974938798159886771_n.webp", "625973079_17923596600231868_7020002077859966469_n.webp", "653398533_17929286595231868_1940025430470734941_n.webp", "SaveVid.Net_625258052_17923626684231868_313472440058882886_n.jpg", "SaveVid.Net_625449197_17923626720231868_9085159601143644479_n.jpg", "SaveVid.Net_625970553_17923626702231868_3699082631112119949_n.jpg", "SaveVid.Net_627002920_17923626738231868_3889022696531305817_n.jpg", "WhatsApp Image 2026-08-24 at 7.36.41 PM (1).jpeg", "WhatsApp Image 2026-08-24 at 7.36.41 PM.jpeg", "WhatsApp Image 2026-08-24 at 7.36.42 PM (1).jpeg", "WhatsApp Image 2026-08-24 at 7.36.42 PM.jpeg", "WhatsApp Image 2026-09-18 at 6.00.08 PM.jpeg"] },
-  videos:   { title: 'Videos',   label: 'Videography', noun: ['video', 'videos'],     base: '../camera/video/', type: 'video',
-              files: ["AQMPKa1AgTKHLYUUjRasU1JA0uEvuGJR2zmyEd7orCPI-k4JzbCTC7B2_dFTPSTQ1qIBsk5BvgRhhmHnmlQP0rJUi6jbNW26GQiKc6s.mp4", "AQNFq8KOUPbM9RBVLOnoLCYhh6S5yXw7iwFehuoVix_F5Ij2anpikQWvSJ4va6l44rQCHQE6A--hJHaik2obnays.mp4", "AQO5LWUYIQm-Pl5ir9l6tAovtje1zIhZUZl4zf4EYGH7mMllz0LBjoDcsOS-zlEnWeRubnvmRt2M77nOjAtT5ekLDfXC_sP5nu9rd_k.mp4", "AQOGI-ZsLxrzPsan7wYDbWZJC5luRzQ_X7xuOnvUMNPDe3pEIPMYktLkbFckK-Fiyewu5lGg_PS7iBbfnpIH3cWXCJ1UodbtDD8N3CI.mp4", "AQOXiNzTU3fJUrvOUPIAOH5uDjTI24j45Y-VZjb2mYAnMkYwnVVFNlc0DpFWapcGjNGy1cggnYxO1VyoeFv_1unuFodzDh9q_mG4XxA.mp4", "AQOfRoQoumTSNgMHzl0x-kZGn8gYArvGePhI1mnvTEsYQR4mTTMEfQp2vvASIEhfaKBrs70imyq6qznrAjuy3s_dRGvpnvgUA1Be3sM.mp4", "AQP0t8xkX8iUiz4Cv-Sh_OeKRHgMcKApAJc3dcsp10U_HCgKC4fPuNYbzH31PeWBKSYRJZzBVlzMAvwwQMbaDZWvWTw1Mbq607KWSns.mp4", "AQPb6HknQtIkww37cG9KqSTCipadMZN_NRIRnt2IZtZ4ZEuDHRM7KkGxW15anLVR6PsVGSFul3_nYlSEjTwXuEj1WvhX2sTsQ4ZanBc.mp4"],
-              poster: f => 'posters/' + f.replace(/\.mp4$/, '.jpg'),   // stills made from these same clips, kept in camera/video/posters/
-              seconds: [32.4, 12.4, 25.2, 17.2, 7.3, 16.4, 43.0, 10.8] },
-  drawings: { title: 'Drawings', label: 'Drawings, 2020 to 2023', noun: ['drawing', 'drawings'], base: '../album/assets/artwork/', type: 'image',
-              files: ["unnamed.jpg", "IMG_20201123_095719.jpg", "IMG_20201220_095010.jpg", "IMG_20201220_095133.jpg", "unnamed (1).jpg", "IMG-20201130-WA0057.jpg", "IMG-20201130-WA0059.jpg", "IMG-20201130-WA0058.jpg", "20210106_084752.jpg", "IMG-20201226-WA0009.jpg", "unnamed (4).jpg", "20200928_133535.jpg", "20201127_093759.jpg", "20210106_085008.jpg", "20201201_082745.jpg", "IMG_20201219_094434.jpg", "Screenshot_20220112-083925_WhatsApp.jpg", "unnamed (2).jpg", "IMG_20201220_095406.jpg", "IMG-20201127-WA0026.jpg", "unnamed (5).jpg", "unnamed.png", "++.jpg", "unnamed (3).jpg", "unnamed (6).jpg", "++++.jpg", "IMG-20201130-WA0069.jpg", "20210306_070933.jpg", "IMG-20201130-WA0068.jpg", "IMG_20230913_205123.jpg", "Screenshot_20220131-121059_Gallery.jpg"] }
+  photos:   { title: 'Photography', label: 'Photography', noun: ['photograph', 'photographs'], base: '../camera/photos/', type: 'image', files: SITE.media.photos },
+  videos:   { title: 'Film',        label: 'Film',        noun: ['film', 'films'],             base: '../camera/video/',  type: 'video', files: SITE.media.films,
+              poster: f => 'posters/' + f.replace(/\.mp4$/, '.jpg'),   // stills made from these same clips
+              seconds: SITE.media.filmSeconds },
+  drawings: { title: 'Sketchbook',  label: 'Drawings, 2020–2023', noun: ['drawing', 'drawings'], base: '../album/assets/artwork/', type: 'image', files: SITE.media.drawings }
 };
 /* ===================================================================== */
 const $ = s => document.querySelector(s);
@@ -505,6 +518,8 @@ const viewer = $('#viewer'), vBody = $('#vBody'), vTitle = $('#vTitle'), vBackLa
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dur = ms => reduce ? 1 : ms;
 
+const findEl = $('#find');
+let viewAs = 'icons';
 let hist = ['root', 'uiux'], idx = 1;   // open straight into the case studies
 let busy = false, finderOpen = false, viewerOpen = false, lastIcon = null, reopenTimer = null;
 const here = () => hist[idx];
@@ -512,7 +527,6 @@ const here = () => hist[idx];
 /* ---------- icons ---------- */
 const GLYPHS = {
   pen: '<path d="M0-13 9 1 4 11H-4L-9 1Z"/><circle cx="0" cy="1.5" r="2.4"/><path d="M0-13V-1"/>',
-  code: '<path d="M-7-9-15 0l8 9M7-9l8 9-8 9M3-12-3 12"/>'
 };
 function folderSVG(glyph){
   const g = GLYPHS[glyph] || '';
@@ -527,36 +541,7 @@ function folderSVG(glyph){
     </g>
   </svg>`;
 }
-let gid = 0;
-function caseFileSVG(item){
-  const id = 'cf' + (gid++);
-  const [a, b] = item.colors;
-  const fs = item.mark.length > 2 ? 10 : 12;
-  return `<svg class="file" viewBox="0 0 64 80" aria-hidden="true">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-    <path d="M6 2h36l16 16v56a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#fff" stroke="#d2d2d8"/>
-    <path d="M42 2v12a4 4 0 0 0 4 4h12" fill="#ededf2" stroke="#d2d2d8" stroke-linejoin="round"/>
-    <rect x="9" y="23" width="46" height="28" rx="4" fill="url(#${id})"/>
-    <text x="32" y="${41 + (fs === 12 ? .5 : 0)}" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,Arial,sans-serif" font-size="${fs}" font-weight="800" letter-spacing="-.3" fill="#fff">${item.mark}</text>
-    <rect x="9" y="57" width="34" height="3.5" rx="1.75" fill="#d6d6dc"/>
-    <rect x="9" y="64" width="24" height="3.5" rx="1.75" fill="#e5e5ea"/>
-  </svg>`;
-}
-function codeFileSVG(){
-  return `<svg class="file" viewBox="0 0 64 80" aria-hidden="true">
-    <path d="M6 2h36l16 16v56a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#1f2029" stroke="#121218"/>
-    <path d="M42 2v12a4 4 0 0 0 4 4h12" fill="#3a3b4a" stroke="#121218" stroke-linejoin="round"/>
-    <g stroke-linecap="round" stroke-width="3.2">
-      <path d="M10 26h14" stroke="#c792ea"/><path d="M27 26h12" stroke="#82aaff"/>
-      <path d="M15 34h18" stroke="#c3e88d"/>
-      <path d="M15 42h8" stroke="#f78c6c"/><path d="M26 42h16" stroke="#89ddff"/>
-      <path d="M20 50h20" stroke="#c3e88d"/>
-      <path d="M15 58h12" stroke="#82aaff"/>
-      <path d="M10 66h6" stroke="#c792ea"/>
-    </g>
-  </svg>`;
-}
-const iconFor = item => item.folder ? folderSVG(item.glyph) : item.type === 'code' ? codeFileSVG() : caseFileSVG(item);
+const iconFor = item => item.folder ? folderSVG(item.glyph) : `<img src="${item.preview}" alt="" width="880" height="550" decoding="async">`;
 
 /* ---------- Finder rendering ---------- */
 function itemsAt(loc){
@@ -565,7 +550,7 @@ function itemsAt(loc){
   }
   return CONFIG.folders[loc].items;
 }
-const titleOf = loc => loc === 'root' ? 'Projects' : MEDIA[loc] ? MEDIA[loc].title : CONFIG.folders[loc].title;
+const titleOf = loc => loc === 'root' ? 'Portfolio' : MEDIA[loc] ? MEDIA[loc].title : CONFIG.folders[loc].title;
 
 function render(){
   const loc = here();
@@ -574,14 +559,17 @@ function render(){
   content.classList.toggle('is-media', isMedia);
   grid.classList.toggle('is-media', isMedia);
   grid.classList.toggle('is-art', loc === 'drawings');
+  if (isMedia) grid.classList.remove('is-list');
   document.querySelectorAll('#mSeg [data-media]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.media === loc)));
   if (isMedia) { renderMedia(loc); return; }
   const oldHead = content.querySelector('.m-head'); if (oldHead) oldHead.remove();
-  const items = itemsAt(loc);
-  grid.innerHTML = '';
+  const q = findEl.value.trim().toLowerCase();
+  const items = itemsAt(loc).filter(i => !q || (i.name + ' ' + (i.sub || '')).toLowerCase().includes(q));
+  grid.classList.toggle('is-list', viewAs === 'list');
+  grid.innerHTML = items.length ? '' : `<p class="no-hit">Nothing here matches “${q.replace(/[<>&]/g, '')}”.</p>`;
   items.forEach(item => {
     const el = document.createElement('button');
-    el.className = 'item';
+    el.className = 'item' + (item.folder ? ' is-folder' : '');
     el.setAttribute('role', 'listitem');
     el.setAttribute('aria-label', item.folder ? `Open ${item.name} folder` : `Open ${item.name}`);
     el.innerHTML = `<span class="ico">${iconFor(item)}</span><span class="name">${item.name}</span>${item.sub ? `<span class="sub">${item.sub}</span>` : ''}`;
@@ -589,15 +577,15 @@ function render(){
     grid.appendChild(el);
   });
   titleEl.textContent = titleOf(loc);
-  finder.setAttribute('aria-label', 'Finder — ' + titleOf(loc));
+  finder.setAttribute('aria-label', 'Finder, ' + titleOf(loc));
   countEl.textContent = items.length + (items.length === 1 ? ' item' : ' items');
   btnBack.disabled = idx === 0;
   btnFwd.disabled = idx === hist.length - 1;
   document.querySelectorAll('.side-item[data-go]').forEach(b => b.classList.toggle('active', b.dataset.go === loc));
   const folderIco = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3l1.5 1.5H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z"/></svg>';
   crumbsEl.innerHTML = loc === 'root'
-    ? `<span class="crumb">${folderIco}Projects</span>`
-    : `<button class="crumb" data-go="root">${folderIco}Projects</button><span class="crumb-sep">›</span><span class="crumb">${folderIco}${titleOf(loc)}</span>`;
+    ? `<span class="crumb">${folderIco}Portfolio</span>`
+    : `<button class="crumb" data-go="root">${folderIco}Portfolio</button><span class="crumb-sep">›</span><span class="crumb">${folderIco}${titleOf(loc)}</span>`;
   content.scrollTop = 0;
 }
 
@@ -622,7 +610,7 @@ function renderMedia(loc){
     el.type = 'button';
     el.className = 'm-tile';
     el.setAttribute('role', 'listitem');
-    el.setAttribute('aria-label', `${m.title === 'Videos' ? 'Play' : 'Open'} ${m.noun[0]} ${i + 1} of ${n}`);
+    el.setAttribute('aria-label', `${m.type === 'video' ? 'Play' : 'Open'} ${m.noun[0]} ${i + 1} of ${n}`);
     let media;
     media = document.createElement('img');
     media.alt = ''; media.decoding = 'async';
@@ -641,7 +629,7 @@ function renderMedia(loc){
     mediaObs.observe(media);
   });
   titleEl.textContent = m.title;
-  finder.setAttribute('aria-label', 'Finder — ' + m.title);
+  finder.setAttribute('aria-label', 'Finder, ' + m.title);
   countEl.textContent = n + ' ' + (n === 1 ? m.noun[0] : m.noun[1]);
   btnBack.disabled = idx === 0;
   btnFwd.disabled = idx === hist.length - 1;
@@ -675,7 +663,7 @@ function showMedia(){
   $('#mvNext').disabled = mvIdx === n - 1;
 }
 function openMedia(loc, i){
-  mvLoc = loc; mvIdx = i; mediaOpen = true;
+  mvLoc = loc; mvIdx = i; mediaOpen = true; tellScreen();
   mvReturn = document.activeElement;
   $('#mvBackLabel').textContent = MEDIA[loc].title;
   mv.hidden = false;
@@ -685,7 +673,7 @@ function openMedia(loc, i){
 }
 function closeMedia(){
   if (!mediaOpen) return;
-  mediaOpen = false;
+  mediaOpen = false; tellScreen();
   mvStage.querySelectorAll('video').forEach(v => v.pause());
   const done = () => { mv.hidden = true; mvStage.querySelectorAll('img,video').forEach(x => x.remove()); };
   if (reduce) done(); else mv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in' }).onfinish = done;
@@ -745,12 +733,21 @@ function transition(dir){
 function navigate(loc){
   if (busy || viewerOpen || loc === here()) return;
   if (mediaOpen) closeMedia();
+  findEl.value = '';
   hist = hist.slice(0, idx + 1); hist.push(loc); idx++;
   transition(loc === 'root' ? -1 : 1);
 }
 function goBack(){ if (!busy && !viewerOpen && idx > 0){ idx--; transition(-1); } }
 function goFwd(){ if (!busy && !viewerOpen && idx < hist.length - 1){ idx++; transition(1); } }
 
+findEl.addEventListener('input', render);
+findEl.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { findEl.value = ''; render(); findEl.blur(); } });
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  viewAs = b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+document.querySelectorAll('[data-max-finder]').forEach(b => b.addEventListener('click', () => finder.classList.toggle('is-max')));
 btnBack.addEventListener('click', goBack);
 btnFwd.addEventListener('click', goFwd);
 document.addEventListener('click', e => {
@@ -837,13 +834,15 @@ function rectInset(el){
   }
   return `inset(${H * .42}px ${W * .42}px ${H * .42}px ${W * .42}px round 14px)`;
 }
+// the page around the laptop hides its own controls while something is open here
+function tellScreen(){ if (window.parent !== window) window.parent.postMessage({ screenOpen: viewerOpen || mediaOpen }, '*'); }
 function openViewer(item, el){
   if (viewerOpen) return;
-  viewerOpen = true;
+  viewerOpen = true; tellScreen();
   lastIcon = el.querySelector('.ico') || el;
   const folderTitle = titleOf(here());
-  vTitle.textContent = item.type === 'code' ? `Project ${item.name}` : `${item.name} — ${item.kind || 'Project'}`;
-  vBackLabel.textContent = folderTitle;
+  vTitle.textContent = item.name;
+  vBackLabel.textContent = 'Back to ' + (here() === 'uiux' ? 'projects' : folderTitle);
   vBody.innerHTML = '';
 
   let frame = null, loader = null;
@@ -859,14 +858,6 @@ function openViewer(item, el){
       frame.classList.add('ready'); loader.classList.add('done');
     });
     vBody.appendChild(frame);
-  } else {
-    const ph = document.createElement('div');
-    ph.className = 'placeholder';
-    ph.innerHTML = `${iconFor(item).replace('class="file"', '')}
-      <h2>${item.type === 'code' ? 'Project ' + item.name : item.name}</h2>
-      <p>This project is being prepared. The full ${item.type === 'code' ? 'project' : 'case study'} will open here soon.</p>
-      <div class="tag">Link coming soon</div>`;
-    vBody.appendChild(ph);
   }
 
   viewer.hidden = false;
@@ -900,7 +891,7 @@ function closeViewer(){
     a.cancel();
     vBody.innerHTML = '';          // unload the project page to free memory
     delete viewer.dataset.closing;
-    viewerOpen = false;
+    viewerOpen = false; tellScreen();
     grid.querySelectorAll('.item.selected').forEach(n => n.classList.remove('selected'));
     const btn = lastIcon && lastIcon.closest('.item');
     if (btn) btn.focus({ preventScroll: true });
@@ -928,13 +919,13 @@ document.addEventListener('keydown', e => {
    laptop to go somewhere: the camera, the drawings, the about card,
    the resume viewer or the contact block. */
 const DOCK = [
-  { label: 'Case studies', id: 'files', go: 'files', svg: `<rect width="64" height="64" rx="14" fill="url(#dFiles)"/><path d="M14 22a4 4 0 0 1 4-4h9l4 4h15a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#fff" opacity=".95"/><path d="M14 28h36" stroke="#1673ea" stroke-width="2" opacity=".35"/>` },
-  { label: 'Photos', go: 'photos', svg: `<rect width="64" height="64" rx="14" fill="#fff"/><rect x="10" y="13" width="44" height="38" rx="6" fill="url(#dSky)"/><circle cx="41" cy="24" r="4.5" fill="#ffe08a"/><path d="M10 44l13-14 9 9 7-6 15 13v1a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="url(#dHill)"/><rect x="10" y="13" width="44" height="38" rx="6" fill="none" stroke="rgba(0,0,0,.08)"/>` },
-  { label: 'Videos', go: 'videos', svg: `<rect width="64" height="64" rx="14" fill="url(#dCam)"/><rect x="12" y="18" width="40" height="28" rx="4" fill="#2b2b33"/><g fill="#5b5b66"><rect x="14" y="20" width="4" height="3" rx=".6"/><rect x="14" y="27" width="4" height="3" rx=".6"/><rect x="14" y="34" width="4" height="3" rx=".6"/><rect x="14" y="41" width="4" height="3" rx=".6"/><rect x="46" y="20" width="4" height="3" rx=".6"/><rect x="46" y="27" width="4" height="3" rx=".6"/><rect x="46" y="34" width="4" height="3" rx=".6"/><rect x="46" y="41" width="4" height="3" rx=".6"/></g><path d="M28 25.5v13l11-6.5z" fill="#e0a15e"/>` },
-  { label: 'Drawings', go: 'drawings', svg: `<rect width="64" height="64" rx="14" fill="url(#dPaper)"/><path d="M15 44c4-6 7-9 10-8s1 6 5 6 6-9 10-10 4 4 7 3" fill="none" stroke="#3a3530" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><g transform="rotate(-42 38 26)"><rect x="24" y="22.5" width="26" height="7" rx="1.2" fill="url(#dPencil)"/><rect x="47" y="22.5" width="5" height="7" rx="1" fill="#e98a8a"/><rect x="45" y="22.5" width="2.4" height="7" fill="#b9b9c0"/><path d="M24 22.5l-7 3.5 7 3.5z" fill="#f3d9b1"/><path d="M19.6 24.7 17 26l2.6 1.3z" fill="#2b2622"/></g>` },
-  { label: 'About me', go: 'about', svg: `<rect width="64" height="64" rx="14" fill="url(#dAbout)"/><rect x="13" y="14" width="38" height="36" rx="5" fill="#fffaf3"/><circle cx="25" cy="28" r="5.5" fill="#c58d57"/><path d="M16.5 43c1.3-5.6 4.6-8.4 8.5-8.4s7.2 2.8 8.5 8.4z" fill="#c58d57"/><path d="M37 26h9M37 31h9M37 36h6" stroke="#cdb59a" stroke-width="2.4" stroke-linecap="round"/>` },
+  { label: 'Projects', id: 'files', go: 'files', svg: `<rect width="64" height="64" rx="14" fill="url(#dFiles)"/><path d="M14 22a4 4 0 0 1 4-4h9l4 4h15a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#fff" opacity=".95"/><path d="M14 28h36" stroke="#1673ea" stroke-width="2" opacity=".35"/>` },
+  { label: 'Photography', go: 'photos', svg: `<rect width="64" height="64" rx="14" fill="#fff"/><rect x="10" y="13" width="44" height="38" rx="6" fill="url(#dSky)"/><circle cx="41" cy="24" r="4.5" fill="#ffe08a"/><path d="M10 44l13-14 9 9 7-6 15 13v1a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="url(#dHill)"/><rect x="10" y="13" width="44" height="38" rx="6" fill="none" stroke="rgba(0,0,0,.08)"/>` },
+  { label: 'Film', go: 'videos', svg: `<rect width="64" height="64" rx="14" fill="url(#dCam)"/><rect x="12" y="18" width="40" height="28" rx="4" fill="#2b2b33"/><g fill="#5b5b66"><rect x="14" y="20" width="4" height="3" rx=".6"/><rect x="14" y="27" width="4" height="3" rx=".6"/><rect x="14" y="34" width="4" height="3" rx=".6"/><rect x="14" y="41" width="4" height="3" rx=".6"/><rect x="46" y="20" width="4" height="3" rx=".6"/><rect x="46" y="27" width="4" height="3" rx=".6"/><rect x="46" y="34" width="4" height="3" rx=".6"/><rect x="46" y="41" width="4" height="3" rx=".6"/></g><path d="M28 25.5v13l11-6.5z" fill="#e0a15e"/>` },
+  { label: 'Sketchbook', go: 'drawings', svg: `<rect width="64" height="64" rx="14" fill="url(#dPaper)"/><path d="M15 44c4-6 7-9 10-8s1 6 5 6 6-9 10-10 4 4 7 3" fill="none" stroke="#3a3530" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><g transform="rotate(-42 38 26)"><rect x="24" y="22.5" width="26" height="7" rx="1.2" fill="url(#dPencil)"/><rect x="47" y="22.5" width="5" height="7" rx="1" fill="#e98a8a"/><rect x="45" y="22.5" width="2.4" height="7" fill="#b9b9c0"/><path d="M24 22.5l-7 3.5 7 3.5z" fill="#f3d9b1"/><path d="M19.6 24.7 17 26l2.6 1.3z" fill="#2b2622"/></g>` },
+  { label: 'About Me', go: 'about', svg: `<rect width="64" height="64" rx="14" fill="url(#dAbout)"/><rect x="13" y="14" width="38" height="36" rx="5" fill="#fffaf3"/><circle cx="25" cy="28" r="5.5" fill="#c58d57"/><path d="M16.5 43c1.3-5.6 4.6-8.4 8.5-8.4s7.2 2.8 8.5 8.4z" fill="#c58d57"/><path d="M37 26h9M37 31h9M37 36h6" stroke="#cdb59a" stroke-width="2.4" stroke-linecap="round"/>` },
   { sep: true },
-  { label: 'Resume', go: 'resume', svg: `<rect width="64" height="64" rx="14" fill="url(#dDoc)"/><path d="M19 11h19l8 8v34a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z" fill="#fff" stroke="#c4c5cd"/><path d="M38 11v6a2 2 0 0 0 2 2h6" fill="#ececf1" stroke="#c4c5cd"/><text x="31.5" y="33" text-anchor="middle" font-family="-apple-system,Inter,Arial,sans-serif" font-size="11" font-weight="800" fill="#b8641f">CV</text><path d="M23 39h17M23 43.5h17M23 48h11" stroke="#d3d4db" stroke-width="2" stroke-linecap="round"/>` },
+  { label: 'Résumé', go: 'resume', svg: `<rect width="64" height="64" rx="14" fill="url(#dDoc)"/><path d="M19 11h19l8 8v34a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z" fill="#fff" stroke="#c4c5cd"/><path d="M38 11v6a2 2 0 0 0 2 2h6" fill="#ececf1" stroke="#c4c5cd"/><text x="31.5" y="33" text-anchor="middle" font-family="-apple-system,Inter,Arial,sans-serif" font-size="11" font-weight="800" fill="#b8641f">CV</text><path d="M23 39h17M23 43.5h17M23 48h11" stroke="#d3d4db" stroke-width="2" stroke-linecap="round"/>` },
   { label: 'Contact', go: 'contact', svg: `<rect width="64" height="64" rx="14" fill="url(#dMail)"/><rect x="12" y="19" width="40" height="27" rx="4" fill="#fff"/><path d="M13.5 21.5 32 35l18.5-13.5" fill="none" stroke="#1769e0" stroke-width="2.6" stroke-linejoin="round"/><path d="M13.5 44 26 31.5M50.5 44 38 31.5" stroke="#c9dcf6" stroke-width="2"/>` }
 ];
 const dock = $('#dock');
@@ -1033,6 +1024,16 @@ setTimeout(openFinder, dur(450));
     var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
     var owns = typeof window.__finderOwnsScroll === 'function' && window.__finderOwnsScroll(dy);
     parent.postMessage({ frameScroll: 'wheel', dy: dy, landing: landing() && !owns }, '*');
+  }, { passive: true, capture: true });
+  var ty = null, tx = 0;
+  addEventListener('touchstart', function (e) { ty = e.touches.length === 1 ? e.touches[0].clientY : null; tx = e.touches[0].clientX; }, { passive: true, capture: true });
+  addEventListener('touchend', function (e) {
+    if (ty === null) return;
+    var t = e.changedTouches[0], dy = ty - t.clientY, dx = tx - t.clientX; ty = null;
+    if (Math.abs(dy) < 70 || Math.abs(dy) < Math.abs(dx) * 1.4 || !landing()) return;
+    var c = document.getElementById('content');
+    if (c && c.contains(e.target) && c.scrollHeight > c.clientHeight + 2) return;   // that swipe scrolled the folder
+    parent.postMessage({ frameScroll: 'key', dir: dy > 0 ? 1 : -1, landing: true }, '*');
   }, { passive: true, capture: true });
   addEventListener('keydown', function (e) {
     var dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];

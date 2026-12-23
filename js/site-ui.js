@@ -5,21 +5,18 @@
    animation, forwards and backwards.
 
    Nav bar: shown on the landing page; everywhere else it stays out of
-   the way and slides in when the pointer reaches the top edge.
+   the way and slides in when the pointer reaches the top edge. On touch
+   screens, which have no pointer, it stays in view.
 
-   Scroll guide: while you approach the laptop, the camera, or read the
-   album, a slim bar at the right edge shows how far you are from the
-   point where it is entered (or, in the album, which spread you are on).
+   Scroll guide: while you approach the laptop or the camera, a slim bar
+   at the right edge shows how far you are from the point where it opens.
    ================================================================== */
 (function () {
   'use strict';
 
-  // Link for the "View my main portfolio" button in the nav bar.
-  // Paste the address here when it is ready, e.g. 'https://example.com/'.
-  var MAIN_PORTFOLIO_URL = 'https://sachin-ballari-portfolio-2026.vercel.app/';
-
   var FS = window.FrameScroll;
   var root = document.documentElement;
+  var TOUCH = window.matchMedia && matchMedia('(hover: none)').matches;
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function clamp01(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
@@ -32,9 +29,9 @@
     if (t) {
       t.setAttribute('aria-pressed', m === 'light' ? 'true' : 'false');
       t.setAttribute('aria-label', m === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
-      t.title = t.getAttribute('aria-label');
     }
     store('fs-mode', m);
+    placeInd();
   }
 
   /* ---------- where things are on the scroll ---------- */
@@ -80,12 +77,31 @@
     return 0;
   }
 
+  /* ---------- the camera and the sketchbook load when they are needed ----------
+     Both carry a lot of pictures, so they start after the room is on screen:
+     once the page has settled, or as soon as the visitor heads their way. */
+  function wake(sel) {
+    var f = document.querySelector(sel);
+    if (f && !f.src && f.dataset.src) f.src = f.dataset.src;
+  }
+  function wakeAll() { wake('.camera-screen__frame'); wake('.album-stage__frame'); }
+  function wireLazy() {
+    var near = function () {
+      if (window.scrollY < window.innerHeight * 2) return;
+      window.removeEventListener('scroll', near); wakeAll();
+    };
+    window.addEventListener('scroll', near, { passive: true });
+    window.addEventListener('load', function () { setTimeout(wake, 6000, '.camera-screen__frame'); });
+  }
+
   /* ---------- jumps from the nav bar ---------- */
   // While jumping, the laptop and camera do not catch the scroll on the way.
   var jumpingUntil = 0;
   // Navigation goes straight to its place: no frames play in between
   // (the animation only runs while scrolling).
   function jumpTo(name) {
+    if (name !== 'top' && name !== 'about') wakeAll();
+    closeMenu();
     var y = Math.max(0, Math.round(targetY(name)));
     if (window.LaptopScreen && LaptopScreen.isLocked()) LaptopScreen.exit(0);
     if (window.CameraScreen && CameraScreen.isLocked()) CameraScreen.exit(0);
@@ -115,6 +131,7 @@
     if (tour) stopTour();
     if (!window.CameraScreen || !CameraScreen.enter) { jumpTo('photography'); return; }
     if (window.LaptopScreen && LaptopScreen.isLocked()) LaptopScreen.exit(0);
+    wakeAll();
     jumpingUntil = performance.now() + 400;
     CameraScreen.enter();
     if (FS && FS.snap) FS.snap();
@@ -218,49 +235,105 @@
     if (v) { hovering = true; syncNav(); }
     else hoverTimer = setTimeout(function () { hovering = false; syncNav(); }, 350);
   }
-  function syncNav() { root.classList.toggle('nav-show', onLanding || hovering); }
+  function syncNav() { root.classList.toggle('nav-show', onLanding || hovering || TOUCH || menuOpen); }
+
+  /* ---------- menu on small screens ---------- */
+  var menuOpen = false;
+  function setMenu(v) {
+    var m = document.getElementById('site-menu'), b = document.querySelector('[data-menu]');
+    if (!m || !b || v === menuOpen) return;
+    menuOpen = v;
+    m.classList.toggle('is-on', v);
+    b.setAttribute('aria-expanded', String(v));
+    b.setAttribute('aria-label', v ? 'Close menu' : 'Menu');
+    syncNav();
+  }
+  function closeMenu() { setMenu(false); }
+  function wireMenu() {
+    var b = document.querySelector('[data-menu]'); if (!b) return;
+    b.addEventListener('click', function () { setMenu(!menuOpen); });
+    document.addEventListener('pointerdown', function (e) {
+      if (menuOpen && !e.target.closest('#site-menu,[data-menu]')) closeMenu();
+    }, true);
+    window.addEventListener('scroll', function () { if (menuOpen) closeMenu(); }, { passive: true });
+    window.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { closeMenu(); b.focus(); } });
+  }
+
+  /* ---------- leaving the laptop or the camera ----------
+     Scrolling still leaves, as before. These buttons do the same for
+     touch and keyboard, and step aside while a case study, photo or film
+     is open (those have their own way back). */
+  var inner = { laptop: false, camera: false };
+  function syncLeave() {
+    var el = document.querySelector('[data-leave]'); if (!el) return;
+    var l = !!(window.LaptopScreen && LaptopScreen.isLocked()), c = !!(window.CameraScreen && CameraScreen.isLocked());
+    el.classList.toggle('is-on', (l && !inner.laptop) || (c && !inner.camera));
+  }
+  function wireLeave() {
+    document.querySelectorAll('[data-leave-dir]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = +b.getAttribute('data-leave-dir');
+        if (window.LaptopScreen && LaptopScreen.isLocked()) LaptopScreen.exit(d);
+        else if (window.CameraScreen && CameraScreen.isLocked()) CameraScreen.leave(d);
+      });
+    });
+    window.addEventListener('message', function (ev) {
+      var d = ev.data; if (!d || typeof d.screenOpen !== 'boolean') return;
+      var lf = document.querySelector('.laptop-screen__frame'), cf = document.querySelector('.camera-screen__frame');
+      if (lf && ev.source === lf.contentWindow) inner.laptop = d.screenOpen;
+      else if (cf && ev.source === cf.contentWindow) inner.camera = d.screenOpen;
+      syncLeave();
+    });
+  }
+
+  /* ---------- the devices themselves can be clicked on the way in ---------- */
+  function deviceAt(x, y) {
+    if (root.classList.contains('frame-scroll-locked') || tour) return null;
+    var hit = function (q) {
+      if (!q) return false;
+      for (var i = 0, s = 0; i < 4; i++) {
+        var a = q[i], b = q[(i + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+        if (!s) s = c > 0 ? 1 : -1; else if ((c > 0 ? 1 : -1) !== s) return false;
+      }
+      return true;
+    };
+    if (root.getAttribute('data-laptop-state') === 'LAPTOP_APPROACH' && els.work && els.work.classList.contains('is-on') && hit(LaptopScreen.screenQuad())) return 'laptop';
+    if (root.getAttribute('data-camera-state') === 'CAMERA_APPROACH' && els.photography && els.photography.classList.contains('is-on') && hit(CameraScreen.screenQuad())) return 'camera';
+    return null;
+  }
+  function wireDevices() {
+    var st = document.querySelector('.frame-scroll'); if (!st) return;
+    st.addEventListener('click', function (e) {
+      var d = deviceAt(e.clientX, e.clientY);
+      if (d === 'laptop') openCases(); else if (d === 'camera') openCamera();
+    });
+    if (!TOUCH) st.addEventListener('mousemove', function (e) { st.style.cursor = deviceAt(e.clientX, e.clientY) ? 'pointer' : ''; }, { passive: true });
+  }
 
   /* ---------- scroll guide ---------- */
   var ICONS = {
-    laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
-    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8h4l2-2.5h6L17 8h4v11H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
-    album: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6z"/><path d="M12 6v14.5"/></svg>'
+    laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M3 8h4l2-2.5h6L17 8h4v11H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>'
   };
-  // resting places of the album's spreads (album progress), from its own index
-  var SPREADS = [0.2, 0.39, 0.58, 0.763, 0.895];
-  var guide, gFill, gTicks, gTarget, gLabel, gIcon, gKind = '';
+  var guide, gFill, gIcon, gKind = '';
 
   function guideFor(y, st) {
     var vh = window.innerHeight;
     if (root.classList.contains('frame-scroll-locked')) return null;
-    // album
     var al = albumSpan();
-    if (al && y >= al.top - 2) return null;   // no guide over the album (it has its own index)
-    if (false && al && y >= al.top - 2 && y <= al.top + al.hand + al.len + vh * 0.2) {
-      var p = clamp01((y - al.top - al.hand) / al.len);
-      var spread = 0;
-      for (var i = 0; i < SPREADS.length; i++) if (p >= SPREADS[i] - 0.04) spread = i + 1;
-      var label = y < al.top + al.hand ? 'Scroll to open the album'
-        : spread === 0 ? 'Opening the album'
-        : p > 0.985 ? 'The end — scroll on to say hello'
-        : 'Spread <b>' + spread + '</b> of 5';
-      return { kind: 'album', p: p, ticks: SPREADS, there: p > 0.985, label: label };
-    }
+    if (al && y >= al.top - 2) return null;   // the sketchbook has its own index
     if (!st || st.phase === 'exit') return null;
     // laptop / camera approach: from the first close view to the moment it is entered
     var devs = [
-      { kind: 'laptop', key: '2', from: frameY('2', 30), name: 'the laptop' },
-      { kind: 'camera', key: '3', from: frameY('2', 236), name: 'the camera' }
+      { kind: 'laptop', key: '2', from: frameY('2', 30) },
+      { kind: 'camera', key: '3', from: frameY('2', 236) }
     ];
     for (var d = 0; d < devs.length; d++) {
       var dv = devs[d], to = FS.pauseScrollY(dv.key);
       if (to == null || y < dv.from || y > to + 2) continue;
       if (dv.key === '2' && st.seq !== '2') continue;
       var q = clamp01((y - dv.from) / (to - dv.from));
-      return {
-        kind: dv.kind, p: q, ticks: [], there: q > 0.995,
-        label: 'Scroll into ' + dv.name
-      };
+      return { kind: dv.kind, p: q };
     }
     return null;
   }
@@ -269,15 +342,8 @@
     if (!guide) return;
     guide.classList.toggle('is-on', !!g);
     if (!g) return;
-    guide.classList.toggle('is-left', g.kind === 'album');
-    if (g.kind !== gKind) {
-      gKind = g.kind;
-      gIcon.innerHTML = ICONS[g.kind];
-      gTicks.innerHTML = g.ticks.map(function (t) { return '<i class="ui-guide__tick" style="top:' + (t * 100).toFixed(1) + '%"></i>'; }).join('');
-    }
+    if (g.kind !== gKind) { gKind = g.kind; gIcon.innerHTML = ICONS[g.kind]; }
     gFill.style.height = (g.p * 100).toFixed(2) + '%';
-    guide.classList.toggle('is-there', g.there);
-    if (gLabel.innerHTML !== g.label) gLabel.innerHTML = g.label;
   }
 
   /* ---------- per-frame update ---------- */
@@ -292,16 +358,18 @@
       if (k === 'landing' && y < 4) on = true;
       if (els[k]) els[k].classList.toggle('is-on', on);
     });
+    root.classList.toggle('at-about', !!(els.about && els.about.classList.contains('is-on')));
     onLanding = !!(els.landing && els.landing.classList.contains('is-on'));
     syncNav();
     var cur = currentSection(st);
-    document.querySelectorAll('.site-nav__links a').forEach(function (a) {
+    document.querySelectorAll('.site-nav__links a, .site-menu a[data-go]').forEach(function (a) {
       var isCur = a.dataset.go === cur;
       a.classList.toggle('is-current', isCur);
       if (isCur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     renderGuide(tour ? null : guideFor(y, st));
-    syncPixels(st);
+    syncLeave();
+    root.classList.toggle('at-contact', cur === 'contact');
     placeInd();
   }
 
@@ -338,6 +406,7 @@
   }
   function startTour() {
     stopTour();
+    wakeAll();
     if (window.LaptopScreen && LaptopScreen.isLocked()) LaptopScreen.exit(0);
     if (window.CameraScreen && CameraScreen.isLocked()) CameraScreen.exit(0);
     // One continuous move through every checkpoint. Speed ramps down as the
@@ -390,7 +459,7 @@
     var el = document.querySelector('[data-slide]');
     if (!el) return;
     var knob = el.querySelector('.ui-slide__knob'), fill = el.querySelector('.ui-slide__fill');
-    var x = 0, max = 0, startX = 0, dragging = false, done = false;
+    var x = 0, max = 0, startX = 0, downX = 0, moved = false, dragging = false, done = false;
     el.classList.add('is-hint');
     function measure() { max = el.clientWidth - knob.offsetWidth - 2 * knob.offsetLeft; }
     function set(v) {
@@ -413,16 +482,21 @@
     }
     el.addEventListener('pointerdown', function (e) {   // grab anywhere on the slider
       if (done) return;
-      measure(); dragging = true; startX = e.clientX - x;
+      measure(); dragging = true; moved = false; downX = e.clientX; startX = e.clientX - x;
+      el.classList.add('is-drag');
       el.classList.remove('is-snap', 'is-hint');
-      el.setPointerCapture(e.pointerId);
-      e.preventDefault();
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
     });
-    el.addEventListener('pointermove', function (e) { if (dragging) set(e.clientX - startX); });
-    function end() {
+    el.addEventListener('pointermove', function (e) {
       if (!dragging) return;
-      dragging = false;
-      if (x > max * 0.82) complete(); else { el.classList.add('is-snap'); set(0); el.querySelector('.ui-slide__label').style.opacity = ''; }
+      if (Math.abs(e.clientX - downX) > 6) moved = true;
+      set(e.clientX - startX);
+    });
+    function end(e) {
+      if (!dragging) return;
+      dragging = false; el.classList.remove('is-drag');
+      // a full slide starts the tour; so does a plain tap or click
+      if (x > max * 0.7 || (!moved && e.type === 'pointerup')) complete(); else { el.classList.add('is-snap'); set(0); el.querySelector('.ui-slide__label').style.opacity = ''; el.classList.add('is-hint'); }
     }
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
@@ -443,17 +517,6 @@
     navInd.style.opacity = '1';
     navInd.style.width = a.offsetWidth + 'px';
     navInd.style.transform = 'translateX(' + a.offsetLeft + 'px)';
-  }
-
-  /* ---------- pixel layer ---------- */
-  var pixels = null;
-  function syncPixels(st) {
-    if (!pixels) return;
-    var c = document.getElementById('contact');
-    var off = root.classList.contains('frame-scroll-locked') ||
-      (st && st.phase && (st.seq === '2' || st.seq === '3')) ||
-      (c && c.getBoundingClientRect().top < window.innerHeight);
-    pixels.classList.toggle('is-off', !!off);
   }
 
   /* ---------- setup ---------- */
@@ -487,7 +550,13 @@
       a.addEventListener('click', function (e) {
         e.preventDefault();
         var mail = a.getAttribute('data-copy-email');
-        copyText(mail).then(function () { toast('Email copied: ' + mail); },
+        copyText(mail).then(function () {
+          toast('Email copied');
+          if (a.tagName === 'BUTTON' && !a.classList.contains('is-done')) {
+            var was = a.textContent; a.textContent = 'Copied'; a.classList.add('is-done');
+            setTimeout(function () { a.textContent = was; a.classList.remove('is-done'); }, 2000);
+          }
+        },
                             function () { toast('Couldn’t copy. Email: ' + mail); });
       });
     });
@@ -507,7 +576,6 @@
     var box = document.querySelector('[data-views]'), num = document.querySelector('[data-views-num]');
     if (!box || !num || typeof n !== 'number') return;
     num.textContent = (n + VIEWS_BEFORE_COUNTER).toLocaleString('en-IN');
-    num.setAttribute('data-text', num.textContent);   // the glitch layers copy this
     box.hidden = false;
   }
   function fetchViews(add) {
@@ -526,32 +594,22 @@
     if (add) { try { sessionStorage.setItem('fs-viewed-session', '1'); } catch (e) {} }
     fetchViews(add);
     setInterval(function () { if (window.scrollY < window.innerHeight && !document.hidden) fetchViews(false); }, 30000);
-    // blur and fade out as the scroll animation begins
-    var box = document.querySelector('[data-views]');
-    var fade = function () {
-      if (!box) return;
-      var k = clamp01(window.scrollY / (window.innerHeight * 0.45));
-      box.style.opacity = String(1 - k);
-      box.style.filter = k > 0.001 ? 'blur(' + (k * 10).toFixed(2) + 'px)' : 'none';
-      box.style.visibility = k >= 0.999 ? 'hidden' : '';
-    };
-    window.addEventListener('scroll', fade, { passive: true });
-    fade();
+  }
+
+  // project, photo, film and drawing counts come from js/site-content.js
+  function wireCounts() {
+    var C = window.SITE_CONTENT; if (!C) return;
+    var n = { projects: C.projects.length, photos: C.media.photos.length, films: C.media.films.length, drawings: C.media.drawings.length };
+    document.querySelectorAll('[data-count]').forEach(function (e) { var v = n[e.getAttribute('data-count')]; if (v != null) e.textContent = v; });
   }
 
   function init() {
-    pixels = document.querySelector('.ui-pixels');
     navInd = document.querySelector('.site-nav__ind');
     document.querySelectorAll('.site-nav__links a').forEach(function (a) {
       a.addEventListener('mouseenter', function () { navHover = a; placeInd(); });
       a.addEventListener('mouseleave', function () { navHover = null; placeInd(); });
     });
     wireSlider();
-    var mp = document.querySelector('.site-nav__cta');
-    if (mp) {
-      if (MAIN_PORTFOLIO_URL) { mp.href = MAIN_PORTFOLIO_URL; mp.target = '_blank'; mp.rel = 'noopener'; }
-      else { mp.setAttribute('aria-disabled', 'true'); mp.title = 'Link coming soon'; mp.addEventListener('click', function (e) { e.preventDefault(); }); }
-    }
     wireTourStops();
     wireCopyEmail();
     wireViews();
@@ -563,6 +621,11 @@
     });
     wireResume();
     wireDock();
+    wireMenu();
+    wireLeave();
+    wireDevices();
+    wireLazy();
+    wireCounts();
     // Home / End go to the top and the footer directly, past the screens
     window.addEventListener('keydown', function (e) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -576,9 +639,6 @@
     guide = document.querySelector('[data-guide]');
     if (guide) {
       gFill = guide.querySelector('.ui-guide__fill');
-      gTicks = guide.querySelector('.ui-guide__ticks');
-      gTarget = guide.querySelector('.ui-guide__target');
-      gLabel = guide.querySelector('.ui-guide__label');
       gIcon = guide.querySelector('.ui-guide__icon');
     }
 

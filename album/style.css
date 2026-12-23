@@ -1,6 +1,10 @@
 /* =========================================================================
    Art album — styles
    ========================================================================= */
+@font-face { font-family: "Cormorant Garamond"; src: url("./assets/fonts/cormorant-garamond-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; src: url("./assets/fonts/cormorant-garamond-latin-wght-italic.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("./assets/fonts/caveat-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
 :root {
   --ink: #3a271c;
   --graphite: rgba(52, 48, 50, .86);
@@ -92,14 +96,18 @@ body.ready .stage { opacity: 1; }
 }
 
 .cover-gilt { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 .7px 0 rgba(30, 6, 2, .55)) drop-shadow(0 -.4px 0 rgba(255, 225, 180, .12)); }
+/* the same title sits on the filmed book (frames/3), in the same place */
 .cover-title {
-  position: absolute; text-align: center;
-  top: 170px; font-size: 56px; font-weight: 500; letter-spacing: .015em; line-height: 1;
-  color: #d8ab6f;
+  position: absolute; inset-block: 0; text-align: center; font-weight: 600; line-height: 1;
   background: linear-gradient(175deg, #ecca92 0%, #d5a86c 55%, #bf9058 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 .8px 0 rgba(30, 6, 2, .6)) drop-shadow(0 -.4px 0 rgba(255, 225, 180, .15));
 }
+.cover-title span { position: absolute; left: 0; right: 0; }
+.ct-the { top: 160px; font-size: 27px; letter-spacing: .2em; text-indent: .2em; text-transform: uppercase; }
+.ct-name { top: 194px; font-size: 45px; letter-spacing: .06em; text-indent: .06em; }
+.ct-by { top: 262px; font-size: 17px; line-height: 1.2; }
+.ct-years { top: 486px; font-size: 18px; letter-spacing: .08em; }
 
 .spine {
   position: absolute; transform-origin: 0 50% 0;
@@ -203,7 +211,7 @@ body.ready .stage { opacity: 1; }
 
 /* ---------- printed & handwritten text ---------------------------------- */
 .txt { position: absolute; z-index: 5; color: var(--ink); }
-.t-kicker { font-size: 9.5px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; opacity: .62; }
+.t-kicker { font-size: 14px; font-weight: 600; opacity: .7; }
 .t-title { font-size: 50px; font-weight: 400; line-height: .92; letter-spacing: -.01em; opacity: .9; }
 .t-title em { font-style: italic; font-weight: 400; padding-left: .55em; }
 .t-body { font-size: 12.5px; font-style: italic; line-height: 1.35; opacity: .74; }
@@ -212,7 +220,7 @@ body.ready .stage { opacity: 1; }
 .t-colophon { font-size: 11.5px; line-height: 1.45; opacity: .78; }
 .t-colophon .fin { display: block; font-size: 32px; font-style: italic; margin-bottom: 6px; opacity: .95; }
 .t-colophon .sc { font-size: 9.5px; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; }
-.t-folio { bottom: 3.4%; font-size: 9px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; opacity: .5; }
+.t-folio { bottom: 3.2%; font-size: 13px; font-weight: 600; opacity: .62; }
 .t-folio.left { left: 8%; }
 .t-folio.right { right: 8%; text-align: right; }
 
@@ -239,8 +247,8 @@ body.ready .index { opacity: 1; }
   transition: opacity .35s ease, transform .35s ease;
 }
 .ro-name {
-  margin-top: 7px; font-size: 10.5px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase;
-  color: rgba(244, 228, 200, .78); transition: opacity .35s ease .05s, transform .35s ease .05s;
+  margin-top: 6px; font-size: 17px; font-weight: 500;
+  color: rgba(244, 228, 200, .9); transition: opacity .35s ease .05s, transform .35s ease .05s;
 }
 .index-readout.swap .ro-num, .index-readout.swap .ro-name { opacity: 0; transform: translateY(6px); }
 
@@ -267,7 +275,7 @@ body.ready .index { opacity: 1; }
 .index-rail a.on b { background: #f1d185; border-color: #fff1c8; transform: rotate(45deg) scale(1.45); box-shadow: 0 0 10px rgba(241, 209, 133, .7); }
 .index-rail a span {
   position: absolute; right: 26px; top: 50%; transform: translate(6px, -50%);
-  white-space: nowrap; font-size: 10.5px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase;
+  white-space: nowrap; font-size: 17px; font-weight: 500;
   color: rgba(244, 228, 200, .8); opacity: 0; pointer-events: none;
   transition: opacity .3s ease, transform .3s ease, color .3s;
 }
@@ -285,13 +293,13 @@ body.ready .index { opacity: 1; }
 .index:has(.index-rail:hover) .index-readout { opacity: .15; }
 .index-readout { transition: opacity .3s; }
 
-.index-count { margin-top: 20px; font-size: 11px; letter-spacing: .2em; color: rgba(244, 228, 200, .5); font-variant-numeric: tabular-nums; }
+.index-count { margin-top: 20px; font-size: 15px; font-weight: 500; color: rgba(244, 228, 200, .72); font-variant-numeric: tabular-nums; }
 .ic-now { color: #f1d185; margin-right: 6px; }
 
 .hint, .end-hint {
   position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 10;
-  font-size: 11px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase;
-  color: rgba(240, 220, 188, .7); pointer-events: none; text-align: center;
+  font-size: 19px; font-weight: 500; white-space: nowrap;
+  color: rgba(244, 228, 200, .92); text-shadow: 0 1px 8px rgba(14, 6, 2, .8); pointer-events: none; text-align: center;
 }
 .hint i { display: block; width: 1px; height: 34px; margin: 12px auto 0; background: linear-gradient(rgba(217, 178, 99, .9), rgba(217, 178, 99, 0)); animation: drip 2.2s ease-in-out infinite; transform-origin: top; }
 @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
@@ -299,7 +307,7 @@ body.ready .index { opacity: 1; }
 
 .loader {
   position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; z-index: 20;
-  font-size: 12px; letter-spacing: .34em; text-transform: uppercase; color: rgba(240, 220, 188, .6);
+  font-size: 19px; font-weight: 500; color: rgba(244, 228, 200, .85);
   transition: opacity .8s ease; text-align: center;
 }
 .loader i { display: block; height: 1px; width: 160px; margin: 0 auto; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
@@ -311,10 +319,9 @@ body.ready .loader { opacity: 0; pointer-events: none; }
   .index::before { background: linear-gradient(0deg, rgba(14, 6, 2, .6), rgba(14, 6, 2, 0)); }
   .index-readout { flex-direction: row; align-items: baseline; gap: 10px; margin: 0; min-height: 0; }
   .ro-num { font-size: 22px; }
-  .ro-name { margin: 0; font-size: 9.5px; }
+  .ro-name { margin: 0; }
   .index-rail, .index-count { display: none; }
   .hint, .end-hint { bottom: 74px; }
-  .hint, .end-hint { font-size: 10px; bottom: 22px; }
 }
 
 /* ---------- parallax layers --------------------------------------------- */

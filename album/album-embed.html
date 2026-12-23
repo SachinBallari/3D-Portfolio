@@ -3,18 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Selected Works — Sachin S. Ballari</title>
-  <meta name="description" content="A scroll-driven 3D art album of drawings by Sachin S. Ballari.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <title>The Sketchbook, Sachin S Ballari</title>
+  <meta name="description" content="A scroll-driven 3D art album of drawings by Sachin S Ballari.">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <!-- the scroll distance that drives the whole timeline -->
   <div class="scroll-track" aria-hidden="true"></div>
 
-  <main class="stage" id="stage" aria-label="Art album. Scroll to open the album and turn the pages.">
+  <main class="stage" id="stage" aria-label="The Sketchbook. Scroll to open it and turn the pages.">
     <div class="atmos" data-depth="-0.8"></div>
     <div class="world" id="world">
       <div class="desk"></div>
@@ -75,9 +72,9 @@
     <div class="vignette"></div>
   </main>
 
-  <nav class="index" aria-label="Album sections">
+  <nav class="index" aria-label="Sketchbook sections">
     <div class="index-readout" aria-live="polite">
-      <span class="ro-num">Album</span>
+      <span class="ro-num">Sketchbook</span>
       <span class="ro-name">Cover</span>
     </div>
     <div class="index-rail">
@@ -93,9 +90,9 @@
     <div class="index-count"><span class="ic-now">00</span><span class="ic-of">/ 05</span></div>
   </nav>
 
-  <div class="hint">Scroll to open<i></i></div>
+  <div class="hint">Scroll to open the sketchbook<i></i></div>
   <div class="end-hint">Scroll up to open it again</div>
-  <div class="loader"><span>Opening the album</span><i></i></div>
+  <div class="loader"><span>Opening the sketchbook</span><i></i></div>
 
   <script src="./config.js"></script>
   <script src="./script.js"></script>
@@ -134,6 +131,7 @@
       var d = ev.data;
       if (!d || ev.source !== window.parent || d.album == null) return;
       if (d.album === 'progress') window.__album.set(d.p);
+      else if (d.album === 'sleep' || d.album === 'wake') window.__album.run(d.album === 'wake');
       else if (d.album === 'measure') post({ album: 'cover', quad: coverQuad(), w: innerWidth, h: innerHeight });
     });
 

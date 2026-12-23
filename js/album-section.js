@@ -25,7 +25,7 @@
     lastSeq: '3', lastFrame: 136,
     // corners of the closed book's cover in the last frame (normalised
     // to the frame, TL, TR, BR, BL), measured from Frames/3 frame 136
-    bookCorners: [[910 / 2560, 310 / 1440], [1650 / 2560, 320 / 1440], [1690 / 2560, 1160 / 1440], [855 / 2560, 1160 / 1440]],
+    bookCorners: [[572 / 1600, 194 / 900], [1030 / 1600, 200 / 900], [1064 / 1600, 728 / 900], [540 / 1600, 728 / 900]],
     handoff: 0.7,       // × viewport height of scroll for the hand-off
     album: 10.5,        // × viewport height of scroll for the whole album (as in its own page)
     smoothMs: 90        // scroll easing time constant (ms)
@@ -104,15 +104,18 @@
   function setState(s) {
     if (s !== lastState) { lastState = s; document.documentElement.setAttribute('data-album-state', s); }
   }
+  var COARSE = window.matchMedia && matchMedia('(hover: none)').matches;   // touch: let swipes reach the page
   function send(m) { try { frame.contentWindow.postMessage(m, '*'); } catch (e) {} }
 
   function render(y) {
     if (y < 0) {                                   // still in the frame animation
+      if (stage.style.visibility !== 'hidden') send({ album: 'sleep' });
       stage.style.visibility = 'hidden';
       frame.style.pointerEvents = 'none';
       setState('ANIMATION');
       return;
     }
+    if (stage.style.visibility !== 'visible') send({ album: 'wake' });
     stage.style.visibility = 'visible';
     if (!haveStill) drawStillFromFrames();
     var h = clamp01(y / handPx);
@@ -132,7 +135,7 @@
     // cover designs never sit on top of each other for long)
     var fade = smooth(clamp01((h - 0.55) / 0.3));
     frame.style.opacity = fade.toFixed(3);
-    frame.style.pointerEvents = fade > 0.98 ? 'auto' : 'none';
+    frame.style.pointerEvents = fade > 0.98 && !COARSE ? 'auto' : 'none';
 
     // 2) the album itself
     if (Math.abs(p - lastP) > 1e-5) { lastP = p; send({ album: 'progress', p: p }); }
@@ -166,7 +169,7 @@
     } else if (d.album === 'goto') {
       window.scrollTo({ top: sectionTop() + handPx + d.p * albumPx, behavior: 'smooth' });
     } else if (d.album === 'ready') {
-      lastP = -1; send({ album: 'measure' }); kick();
+      lastP = -1; send({ album: 'measure' }); send({ album: stage.style.visibility === 'visible' ? 'wake' : 'sleep' }); kick();
     }
   }
 
